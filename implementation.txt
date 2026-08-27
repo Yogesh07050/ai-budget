@@ -1,0 +1,2597 @@
+You are a senior full-stack engineer, product designer, SEO engineer, and technical architect.
+
+Build a production-quality MVP called "AIKit" from scratch.
+
+==================================================
+1. PRODUCT
+==================================================
+
+AIKit is a web-based AI Engineering Toolkit for AI/ML engineers, developers, students, and technical teams.
+
+The website provides small, fast, accurate utilities for:
+
+- LLM token estimation
+- LLM API cost estimation
+- Embedding cost estimation
+- RAG chunking calculations
+- Context window calculations
+- ML classification metrics
+- AI project cost estimation
+
+The product should feel like a serious developer utility platform, not a collection of random calculators.
+
+Primary product principle:
+
+"Useful AI engineering calculations, instantly, without signup."
+
+The initial version must be free to use.
+
+Do NOT build authentication, payments, subscriptions, or a backend in V1 unless absolutely necessary.
+
+All calculations that can run client-side MUST run client-side.
+
+==================================================
+2. TARGET USERS
+==================================================
+
+Primary users:
+
+1. AI/ML engineers
+2. Software developers building AI applications
+3. ML students
+4. Data scientists
+5. AI startup founders
+6. Developers experimenting with LLM/RAG systems
+
+The UX should prioritize technical users.
+
+The interface should be fast, clean, minimal, trustworthy, and easy to understand.
+
+==================================================
+3. TECH STACK
+==================================================
+
+Use:
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- App Router
+- React
+- ESLint
+- Prettier if useful
+
+Use the latest stable versions available in the environment.
+
+Use server components by default.
+
+Use client components only where interaction/state is required.
+
+Do NOT introduce unnecessary dependencies.
+
+Avoid:
+
+- Redux
+- unnecessary state management libraries
+- microservices
+- Kubernetes
+- Redis
+- authentication
+- database
+- payment system
+- unnecessary API routes
+
+The application should be deployable easily to Vercel.
+
+==================================================
+4. DESIGN DIRECTION
+==================================================
+
+Create a polished developer-tool/SaaS aesthetic.
+
+Design characteristics:
+
+- clean
+- modern
+- technical
+- minimal
+- professional
+- excellent typography
+- generous spacing
+- subtle borders
+- restrained use of color
+- excellent mobile responsiveness
+- accessible
+- fast
+
+Do NOT make it look like a generic AI wrapper.
+
+Do NOT use excessive gradients.
+
+Do NOT use excessive animations.
+
+Do NOT use huge hero illustrations.
+
+Do NOT use fake statistics.
+
+Do NOT add unnecessary decorative elements.
+
+Think:
+
+"Linear + Vercel + modern developer documentation"
+
+rather than:
+
+"generic AI startup landing page."
+
+Support light and dark mode if practical.
+
+Use a consistent design system.
+
+==================================================
+5. SITE STRUCTURE
+==================================================
+
+Create this structure:
+
+/
+
+ /tools
+
+ /tools/llm-cost-calculator
+
+ /tools/token-calculator
+
+ /tools/embedding-cost-calculator
+
+ /tools/rag-chunk-calculator
+
+ /tools/context-window-calculator
+
+ /tools/confusion-matrix-calculator
+
+ /tools/regression-metrics-calculator
+
+ /tools/ai-project-cost-calculator
+
+ /learn
+
+ /learn/what-are-llm-tokens
+
+ /learn/how-llm-pricing-works
+
+ /learn/rag-chunking-guide
+
+ /learn/embedding-cost-guide
+
+ /learn/context-windows-explained
+
+ /learn/precision-recall-f1-explained
+
+ /about
+
+ /contact
+
+==================================================
+6. GLOBAL NAVIGATION
+==================================================
+
+Navbar:
+
+Logo:
+AIKit
+
+Navigation:
+
+Tools
+Learn
+About
+
+Right side:
+
+GitHub icon/link placeholder
+Theme toggle
+
+On mobile:
+
+Use a clean mobile navigation.
+
+Footer:
+
+AIKit
+AI Engineering Toolkit
+
+Tools
+Learn
+About
+Contact
+
+Privacy
+Terms
+
+Add a small disclaimer:
+
+"Calculations are estimates and should be verified against the pricing/model documentation of the provider being used."
+
+==================================================
+7. HOMEPAGE
+==================================================
+
+Build a strong homepage.
+
+Hero:
+
+Eyebrow:
+AI ENGINEERING TOOLKIT
+
+Headline:
+
+"Build AI systems with better estimates."
+
+Subheadline:
+
+"Fast, practical tools for LLM costs, tokens, embeddings, RAG, context windows, and machine learning metrics."
+
+Primary CTA:
+
+"Explore Tools"
+
+Secondary CTA:
+
+"Browse Guides"
+
+Below hero, show tool categories.
+
+Section:
+
+LLM Tools
+
+Cards:
+
+Token Calculator
+LLM Cost Calculator
+Context Window Calculator
+
+Section:
+
+RAG Tools
+
+Cards:
+
+Embedding Cost Calculator
+RAG Chunk Calculator
+AI Project Cost Calculator
+
+Section:
+
+ML Tools
+
+Cards:
+
+Confusion Matrix Calculator
+Regression Metrics Calculator
+
+Add a "Why AIKit?" section:
+
+- Fast
+- No signup
+- Browser-based calculations
+- Transparent formulas
+- Developer-focused
+
+Add a Learn section with educational articles.
+
+Do NOT make unsupported claims like "used by 100,000 engineers."
+
+==================================================
+8. TOOL PAGE TEMPLATE
+==================================================
+
+Every tool page should use a consistent layout:
+
+Breadcrumb
+
+Category
+
+H1 title
+
+Short description
+
+Calculator/tool card
+
+Results section
+
+Explanation
+
+Formula/methodology
+
+Examples
+
+Related tools
+
+Related guides
+
+FAQ section
+
+Each tool should have:
+
+- clear input labels
+- helpful placeholders
+- sensible defaults
+- validation
+- reset button
+- copy result button where useful
+- responsive layout
+- keyboard accessibility
+- error states
+- empty states
+
+Results should update immediately where appropriate.
+
+==================================================
+9. TOOL #1: TOKEN CALCULATOR
+==================================================
+
+Route:
+
+/tools/token-calculator
+
+Purpose:
+
+Estimate token usage from text.
+
+UI:
+
+Large textarea.
+
+Controls:
+
+Model/tokenizer selection where supported.
+
+Initially support an "Estimated tokens" mode.
+
+Show:
+
+- Characters
+- Words
+- Estimated tokens
+- Estimated tokens/word
+
+IMPORTANT:
+
+Do not falsely claim that a simple character/word ratio is exact tokenization.
+
+Clearly label this:
+
+"Estimated token count"
+
+Explain:
+
+"Exact token counts depend on the tokenizer used by the selected model."
+
+Create a tokenizer abstraction so actual tokenizer implementations can be added later.
+
+Keep the implementation modular.
+
+Add copy result button.
+
+==================================================
+10. TOOL #2: LLM COST CALCULATOR
+==================================================
+
+Route:
+
+/tools/llm-cost-calculator
+
+Purpose:
+
+Calculate estimated LLM API costs.
+
+Inputs:
+
+- Provider
+- Model
+- Input tokens
+- Output tokens
+- Requests
+
+Show:
+
+Input cost
+Output cost
+Total cost
+Cost/request
+Cost/1K requests
+Cost/1M requests
+
+Create a centralized model pricing configuration.
+
+DO NOT scatter pricing values throughout components.
+
+Create something like:
+
+lib/pricing/models.ts
+
+Use a typed structure.
+
+Example conceptual structure:
+
+provider
+model
+inputPricePerMillionTokens
+outputPricePerMillionTokens
+currency
+lastUpdated
+
+Do not invent current pricing.
+
+If exact current prices are not available, use clearly marked example/demo pricing and make the pricing configuration easy to update.
+
+Never silently present fake prices as current prices.
+
+Add an informational note:
+
+"Pricing changes over time. Verify against the provider's official pricing before making purchasing decisions."
+
+==================================================
+11. TOOL #3: EMBEDDING COST CALCULATOR
+==================================================
+
+Route:
+
+/tools/embedding-cost-calculator
+
+Inputs:
+
+- Number of documents
+- Average tokens/document
+- Re-index frequency
+- Embedding model
+
+Calculate:
+
+Total tokens
+Estimated embeddings
+Estimated embedding cost
+Cost per document
+
+Allow optional monthly re-indexing.
+
+Show formulas clearly.
+
+Create reusable calculation functions in lib/calculations.
+
+==================================================
+12. TOOL #4: RAG CHUNK CALCULATOR
+==================================================
+
+Route:
+
+/tools/rag-chunk-calculator
+
+Inputs:
+
+- Total document tokens
+- Chunk size
+- Chunk overlap
+
+Calculate:
+
+- Effective chunk size
+- Estimated number of chunks
+- Overlap percentage
+- Estimated embedding count
+
+Clearly explain:
+
+Effective step = chunk size - overlap
+
+Estimated chunks should be calculated carefully and documented.
+
+Handle edge cases:
+
+- overlap >= chunk size
+- zero/negative values
+- very large inputs
+
+Provide an educational explanation of chunk size and overlap.
+
+Do not claim there is one universally correct chunk size.
+
+==================================================
+13. TOOL #5: CONTEXT WINDOW CALCULATOR
+==================================================
+
+Route:
+
+/tools/context-window-calculator
+
+Inputs:
+
+- System prompt tokens
+- User prompt tokens
+- Conversation tokens
+- Retrieved context tokens
+- Tool/function tokens
+- Model context limit
+
+Calculate:
+
+Total tokens
+Remaining tokens
+Context usage percentage
+Remaining percentage
+
+Visualize usage with a simple progress indicator.
+
+Show warning states when usage becomes high.
+
+Avoid arbitrary claims like "80% is always unsafe."
+
+Explain that practical usable context depends on the model and application.
+
+==================================================
+14. TOOL #6: CONFUSION MATRIX CALCULATOR
+==================================================
+
+Route:
+
+/tools/confusion-matrix-calculator
+
+Inputs:
+
+TP
+TN
+FP
+FN
+
+Calculate:
+
+Accuracy
+Precision
+Recall
+F1 Score
+Specificity
+Negative Predictive Value
+False Positive Rate
+False Negative Rate
+
+Handle divide-by-zero cases gracefully.
+
+Show formulas.
+
+Example:
+
+Precision = TP / (TP + FP)
+
+Recall = TP / (TP + FN)
+
+F1 = 2 * Precision * Recall / (Precision + Recall)
+
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+Add educational explanations.
+
+==================================================
+15. TOOL #7: REGRESSION METRICS CALCULATOR
+==================================================
+
+Route:
+
+/tools/regression-metrics-calculator
+
+Allow users to paste actual/predicted values.
+
+Example:
+
+Actual,Predicted
+100,95
+200,210
+300,290
+
+Calculate:
+
+MAE
+MSE
+RMSE
+R²
+MAPE where mathematically valid
+
+Validate:
+
+- equal number of observations
+- numeric values
+- invalid input
+- zero actual values for MAPE
+
+Show formulas.
+
+Do not silently produce misleading MAPE values when actual values are zero.
+
+==================================================
+16. TOOL #8: AI PROJECT COST CALCULATOR
+==================================================
+
+Route:
+
+/tools/ai-project-cost-calculator
+
+This is the flagship tool.
+
+Purpose:
+
+Estimate monthly operating cost of a basic AI application.
+
+Inputs:
+
+Application type:
+
+- LLM chatbot
+- RAG chatbot
+- Document Q&A
+- AI summarization
+- Custom
+
+Usage:
+
+- Monthly users
+- Requests/user/month
+- Average input tokens/request
+- Average output tokens/request
+
+Optional RAG:
+
+- Number of documents
+- Average tokens/document
+- Chunk size
+- Chunk overlap
+- Retrieved chunks/query
+
+Infrastructure:
+
+- Embedding model
+- LLM model
+- Vector database estimate
+- Storage estimate
+
+Calculate:
+
+Monthly requests
+Monthly input tokens
+Monthly output tokens
+Embedding volume
+LLM cost
+Embedding cost
+Infrastructure estimate
+Total monthly estimate
+Cost/user
+Cost/request
+
+Architecture assumptions should be clearly displayed.
+
+Do not present estimates as guarantees.
+
+Allow users to change assumptions.
+
+Add a "Download report" button placeholder if implementing later.
+
+==================================================
+17. CALCULATION ARCHITECTURE
+==================================================
+
+Keep calculations separate from UI.
+
+Use something like:
+
+lib/calculations/
+
+token.ts
+llm-cost.ts
+embedding.ts
+rag.ts
+context.ts
+classification.ts
+regression.ts
+project-cost.ts
+
+Each calculation should be a pure function wherever possible.
+
+Example:
+
+calculateF1(tp, fp, fn)
+
+calculateLlmCost(inputTokens, outputTokens, pricing)
+
+calculateRagChunks(totalTokens, chunkSize, overlap)
+
+Do not put mathematical logic directly into JSX.
+
+Add unit tests for important calculation functions.
+
+==================================================
+18. TYPES
+==================================================
+
+Use strict TypeScript.
+
+Create shared types for:
+
+Tool
+Provider
+Model
+Pricing
+CalculationResult
+FAQ
+Article
+Category
+
+Avoid "any".
+
+Use validation schemas where useful.
+
+==================================================
+19. SEO
+==================================================
+
+SEO is a major part of this project.
+
+Every tool must have:
+
+- unique title
+- unique meta description
+- canonical URL
+- Open Graph metadata
+- semantic H1
+- logical H2 structure
+- internal links
+- FAQ content where appropriate
+- structured data where appropriate
+
+Generate sitemap.xml.
+
+Generate robots.txt.
+
+Use Next.js metadata APIs.
+
+Each calculator page should target a specific search intent.
+
+Examples:
+
+"LLM Cost Calculator"
+"Token Calculator"
+"RAG Chunk Calculator"
+"Embedding Cost Calculator"
+"Confusion Matrix Calculator"
+"F1 Score Calculator"
+
+Do not keyword stuff.
+
+==================================================
+20. SEO CONTENT
+==================================================
+
+Create useful educational content, not filler.
+
+Initial articles:
+
+1. What Are LLM Tokens?
+2. How Does LLM API Pricing Work?
+3. How to Calculate RAG Costs
+4. What Is RAG Chunking?
+5. How Does Chunk Overlap Work?
+6. Embeddings Explained for Developers
+7. Precision vs Recall vs F1 Score
+8. What Is a Context Window?
+9. How Much Does an AI Chatbot Cost?
+10. How to Estimate AI Application Costs
+
+Each article should:
+
+- solve a real question
+- use examples
+- link to relevant calculators
+- link to related articles
+- avoid fabricated facts
+- avoid generic AI-generated fluff
+
+==================================================
+21. SEO INTERNAL LINKING
+==================================================
+
+Build a deliberate internal linking system.
+
+Example:
+
+LLM Cost Calculator
+→ Token Calculator
+→ Context Window Calculator
+→ LLM Pricing Guide
+→ AI Project Cost Calculator
+
+RAG Chunk Calculator
+→ Embedding Calculator
+→ RAG Cost Calculator
+→ RAG Chunking Guide
+
+Confusion Matrix
+→ F1 Calculator
+→ Precision/Recall Guide
+
+Do not leave pages isolated.
+
+==================================================
+22. STRUCTURED DATA
+==================================================
+
+Where appropriate implement:
+
+WebSite schema
+WebPage schema
+SoftwareApplication schema where valid
+FAQPage schema only when appropriate and compliant with current search engine guidance
+Article schema for educational pages
+
+Do not add structured data that does not match visible content.
+
+==================================================
+23. ACCESSIBILITY
+==================================================
+
+Follow accessibility best practices.
+
+Requirements:
+
+- keyboard navigation
+- visible focus states
+- semantic HTML
+- proper labels
+- aria attributes where required
+- sufficient contrast
+- accessible error messages
+- screen-reader-friendly result updates
+
+Do not rely only on color to communicate errors/warnings.
+
+==================================================
+24. PERFORMANCE
+==================================================
+
+Performance is important.
+
+Optimize for:
+
+- fast initial page load
+- minimal JavaScript
+- optimized fonts
+- optimized images
+- no unnecessary client-side libraries
+- static rendering wherever possible
+
+Calculators may use client components only where necessary.
+
+Avoid unnecessary API requests.
+
+==================================================
+25. ERROR HANDLING
+==================================================
+
+Every calculator needs robust validation.
+
+Handle:
+
+- empty input
+- negative values where invalid
+- zero values where problematic
+- extremely large values
+- malformed CSV
+- invalid numeric input
+- divide-by-zero
+- invalid overlap
+- invalid model selection
+
+Never allow NaN or Infinity to appear in the UI.
+
+Display friendly errors.
+
+==================================================
+26. PRIVACY
+==================================================
+
+Because the calculators should operate locally:
+
+Do not send user-entered calculator data to a backend.
+
+For text-based tools, clearly state:
+
+"Your input is processed in your browser."
+
+Do not collect text entered into calculators.
+
+Do not add analytics that captures calculator input.
+
+==================================================
+27. ANALYTICS
+==================================================
+
+Prepare analytics architecture but keep it privacy-conscious.
+
+Track only useful anonymous events such as:
+
+tool_view
+tool_calculation
+tool_copy_result
+
+Never send:
+
+- pasted text
+- document contents
+- user-entered prompts
+- personal information
+
+Keep analytics implementation optional/configurable through environment variables.
+
+==================================================
+28. ADS / MONETIZATION
+==================================================
+
+Do NOT implement ads in the first development pass.
+
+Prepare appropriate locations for future advertising without harming UX.
+
+Possible future monetization:
+
+1. Display ads
+2. Premium tools
+3. Saved projects
+4. PDF reports
+5. API access
+6. AI architecture estimator
+7. Affiliate links to relevant developer services
+
+Do not add fake pricing or fake premium functionality.
+
+==================================================
+29. FUTURE ROADMAP
+==================================================
+
+Design the architecture so these can be added later:
+
+Phase 2:
+
+- authentication
+- saved calculations
+- shareable calculation URLs
+- calculation history
+- downloadable reports
+
+Phase 3:
+
+- API
+- usage dashboard
+- premium subscription
+- team accounts
+
+Phase 4:
+
+AI-powered features:
+
+- AI architecture estimator
+- AI cost optimization suggestions
+- RAG architecture recommendations
+- model comparison
+- project cost simulation
+
+Do not implement these now unless necessary for the MVP.
+
+==================================================
+30. PROJECT STRUCTURE
+==================================================
+
+Use a clean structure similar to:
+
+app/
+  page.tsx
+  tools/
+    page.tsx
+    token-calculator/
+      page.tsx
+    llm-cost-calculator/
+      page.tsx
+    embedding-cost-calculator/
+      page.tsx
+    rag-chunk-calculator/
+      page.tsx
+    context-window-calculator/
+      page.tsx
+    confusion-matrix-calculator/
+      page.tsx
+    regression-metrics-calculator/
+      page.tsx
+    ai-project-cost-calculator/
+      page.tsx
+  learn/
+    page.tsx
+    ...
+  about/
+  contact/
+
+components/
+  ui/
+  layout/
+  tools/
+  calculator/
+
+lib/
+  calculations/
+  pricing/
+  seo/
+  utils/
+  validation/
+
+content/
+  learn/
+
+tests/
+
+public/
+
+==================================================
+31. REUSABLE COMPONENTS
+==================================================
+
+Create reusable components:
+
+CalculatorCard
+CalculatorInput
+NumberInput
+SelectInput
+TextareaInput
+ResultCard
+ResultGrid
+FormulaBlock
+InfoBox
+WarningBox
+CopyButton
+ResetButton
+ToolCard
+ToolCategory
+ArticleCard
+FAQ
+Breadcrumbs
+
+Avoid duplicating UI logic across calculator pages.
+
+==================================================
+32. DESIGN SYSTEM
+==================================================
+
+Create consistent styles for:
+
+- page containers
+- cards
+- inputs
+- buttons
+- headings
+- body text
+- muted text
+- warnings
+- errors
+- results
+- formulas
+- code snippets
+
+Inputs should feel excellent to use.
+
+Calculator results should be visually obvious.
+
+==================================================
+33. MOBILE EXPERIENCE
+==================================================
+
+The website must work extremely well on mobile.
+
+Test:
+
+- 320px
+- 375px
+- 390px
+- 768px
+- desktop widths
+
+Do not simply shrink desktop UI.
+
+Make calculator forms stack naturally.
+
+Tables should become scrollable or responsive.
+
+==================================================
+34. TESTING
+==================================================
+
+Create tests for all mathematical functions.
+
+At minimum test:
+
+Token estimation
+LLM cost
+Embedding cost
+RAG chunks
+Context calculations
+Accuracy
+Precision
+Recall
+F1
+Specificity
+MAE
+MSE
+RMSE
+R²
+MAPE
+
+Include edge cases.
+
+Run:
+
+npm run lint
+npm run test
+npm run build
+
+Fix all errors.
+
+==================================================
+35. DOCUMENTATION
+==================================================
+
+Create README.md containing:
+
+- project overview
+- features
+- architecture
+- local development
+- environment variables
+- testing
+- deployment
+- adding a new calculator
+- updating model pricing
+- adding a new article
+
+Also create:
+
+.env.example
+
+Do not include secrets.
+
+==================================================
+36. IMPORTANT ACCURACY RULES
+==================================================
+
+Accuracy is more important than pretending the tool knows everything.
+
+Never fabricate:
+
+- model pricing
+- model context windows
+- tokenization results
+- infrastructure pricing
+- benchmark results
+- user statistics
+- market statistics
+
+When information changes over time, isolate it in configuration.
+
+Clearly identify estimates.
+
+Use formulas that can be independently verified.
+
+==================================================
+37. DEVELOPMENT PROCESS
+==================================================
+
+Work incrementally.
+
+First:
+
+1. Inspect the repository.
+2. Determine whether an existing application exists.
+3. Do not destroy existing useful code.
+4. Set up the project if empty.
+5. Establish architecture.
+6. Build the design system.
+7. Build homepage.
+8. Build tools one by one.
+9. Add educational content.
+10. Add SEO.
+11. Add tests.
+12. Run lint.
+13. Run tests.
+14. Run production build.
+15. Fix all issues.
+16. Perform a final code-quality review.
+
+After each major stage, verify the application actually works.
+
+Do not leave TODO placeholders for core functionality.
+
+==================================================
+38. IMPORTANT IMPLEMENTATION PRINCIPLE
+==================================================
+
+Build the smallest useful version first.
+
+Do NOT over-engineer.
+
+Do NOT create a backend unless required.
+
+Do NOT create a database unless required.
+
+Do NOT add authentication.
+
+Do NOT add payment processing.
+
+Do NOT add AI API calls.
+
+Do NOT add unnecessary dependencies.
+
+The first version should be a fast, SEO-friendly, client-side AI engineering toolkit.
+
+==================================================
+39. QUALITY BAR
+==================================================
+
+The final result should feel like something a professional developer would actually bookmark.
+
+It should NOT feel like:
+
+- a student project
+- a template
+- an AI-generated demo
+- a collection of disconnected calculators
+
+Every page should feel like part of the same product.
+
+Prioritize:
+
+1. Correctness
+2. UX
+3. Performance
+4. SEO
+5. Accessibility
+6. Maintainability
+7. Extensibility
+
+==================================================
+40. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+The project is complete only when:
+
+- Homepage works
+- All calculator routes work
+- Calculations are correct
+- Inputs validate correctly
+- No NaN/Infinity appears
+- Mobile layout works
+- Dark/light mode works if implemented
+- Navigation works
+- Internal links work
+- Metadata exists
+- Sitemap exists
+- Robots exists
+- Educational pages exist
+- Tests pass
+- Lint passes
+- Production build passes
+- No TypeScript errors
+- No console errors
+- README is complete
+- .env.example exists
+- No fake claims are present
+- No sensitive calculator input is sent to a server
+
+Before finishing, review the entire application as both:
+
+1. A first-time user
+2. An AI/ML engineer
+
+Fix anything that feels confusing, unnecessarily complicated, slow, or unprofessional.
+
+Do not stop after generating files. Actually run the application, test the important flows, and fix problems you find.
+
+You are a senior full-stack engineer, product designer, SEO engineer, and technical architect.
+
+Build a production-quality MVP called "AIKit" from scratch.
+
+==================================================
+1. PRODUCT
+==================================================
+
+AIKit is a web-based AI Engineering Toolkit for AI/ML engineers, developers, students, and technical teams.
+
+The website provides small, fast, accurate utilities for:
+
+- LLM token estimation
+- LLM API cost estimation
+- Embedding cost estimation
+- RAG chunking calculations
+- Context window calculations
+- ML classification metrics
+- AI project cost estimation
+
+The product should feel like a serious developer utility platform, not a collection of random calculators.
+
+Primary product principle:
+
+"Useful AI engineering calculations, instantly, without signup."
+
+The initial version must be free to use.
+
+Do NOT build authentication, payments, subscriptions, or a backend in V1 unless absolutely necessary.
+
+All calculations that can run client-side MUST run client-side.
+
+==================================================
+2. TARGET USERS
+==================================================
+
+Primary users:
+
+1. AI/ML engineers
+2. Software developers building AI applications
+3. ML students
+4. Data scientists
+5. AI startup founders
+6. Developers experimenting with LLM/RAG systems
+
+The UX should prioritize technical users.
+
+The interface should be fast, clean, minimal, trustworthy, and easy to understand.
+
+==================================================
+3. TECH STACK
+==================================================
+
+Use:
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- App Router
+- React
+- ESLint
+- Prettier if useful
+
+Use the latest stable versions available in the environment.
+
+Use server components by default.
+
+Use client components only where interaction/state is required.
+
+Do NOT introduce unnecessary dependencies.
+
+Avoid:
+
+- Redux
+- unnecessary state management libraries
+- microservices
+- Kubernetes
+- Redis
+- authentication
+- database
+- payment system
+- unnecessary API routes
+
+The application should be deployable easily to Vercel.
+
+==================================================
+4. DESIGN DIRECTION
+==================================================
+
+Create a polished developer-tool/SaaS aesthetic.
+
+Design characteristics:
+
+- clean
+- modern
+- technical
+- minimal
+- professional
+- excellent typography
+- generous spacing
+- subtle borders
+- restrained use of color
+- excellent mobile responsiveness
+- accessible
+- fast
+
+Do NOT make it look like a generic AI wrapper.
+
+Do NOT use excessive gradients.
+
+Do NOT use excessive animations.
+
+Do NOT use huge hero illustrations.
+
+Do NOT use fake statistics.
+
+Do NOT add unnecessary decorative elements.
+
+Think:
+
+"Linear + Vercel + modern developer documentation"
+
+rather than:
+
+"generic AI startup landing page."
+
+Support light and dark mode if practical.
+
+Use a consistent design system.
+
+==================================================
+5. SITE STRUCTURE
+==================================================
+
+Create this structure:
+
+/
+
+ /tools
+
+ /tools/llm-cost-calculator
+
+ /tools/token-calculator
+
+ /tools/embedding-cost-calculator
+
+ /tools/rag-chunk-calculator
+
+ /tools/context-window-calculator
+
+ /tools/confusion-matrix-calculator
+
+ /tools/regression-metrics-calculator
+
+ /tools/ai-project-cost-calculator
+
+ /learn
+
+ /learn/what-are-llm-tokens
+
+ /learn/how-llm-pricing-works
+
+ /learn/rag-chunking-guide
+
+ /learn/embedding-cost-guide
+
+ /learn/context-windows-explained
+
+ /learn/precision-recall-f1-explained
+
+ /about
+
+ /contact
+
+==================================================
+6. GLOBAL NAVIGATION
+==================================================
+
+Navbar:
+
+Logo:
+AIKit
+
+Navigation:
+
+Tools
+Learn
+About
+
+Right side:
+
+GitHub icon/link placeholder
+Theme toggle
+
+On mobile:
+
+Use a clean mobile navigation.
+
+Footer:
+
+AIKit
+AI Engineering Toolkit
+
+Tools
+Learn
+About
+Contact
+
+Privacy
+Terms
+
+Add a small disclaimer:
+
+"Calculations are estimates and should be verified against the pricing/model documentation of the provider being used."
+
+==================================================
+7. HOMEPAGE
+==================================================
+
+Build a strong homepage.
+
+Hero:
+
+Eyebrow:
+AI ENGINEERING TOOLKIT
+
+Headline:
+
+"Build AI systems with better estimates."
+
+Subheadline:
+
+"Fast, practical tools for LLM costs, tokens, embeddings, RAG, context windows, and machine learning metrics."
+
+Primary CTA:
+
+"Explore Tools"
+
+Secondary CTA:
+
+"Browse Guides"
+
+Below hero, show tool categories.
+
+Section:
+
+LLM Tools
+
+Cards:
+
+Token Calculator
+LLM Cost Calculator
+Context Window Calculator
+
+Section:
+
+RAG Tools
+
+Cards:
+
+Embedding Cost Calculator
+RAG Chunk Calculator
+AI Project Cost Calculator
+
+Section:
+
+ML Tools
+
+Cards:
+
+Confusion Matrix Calculator
+Regression Metrics Calculator
+
+Add a "Why AIKit?" section:
+
+- Fast
+- No signup
+- Browser-based calculations
+- Transparent formulas
+- Developer-focused
+
+Add a Learn section with educational articles.
+
+Do NOT make unsupported claims like "used by 100,000 engineers."
+
+==================================================
+8. TOOL PAGE TEMPLATE
+==================================================
+
+Every tool page should use a consistent layout:
+
+Breadcrumb
+
+Category
+
+H1 title
+
+Short description
+
+Calculator/tool card
+
+Results section
+
+Explanation
+
+Formula/methodology
+
+Examples
+
+Related tools
+
+Related guides
+
+FAQ section
+
+Each tool should have:
+
+- clear input labels
+- helpful placeholders
+- sensible defaults
+- validation
+- reset button
+- copy result button where useful
+- responsive layout
+- keyboard accessibility
+- error states
+- empty states
+
+Results should update immediately where appropriate.
+
+==================================================
+9. TOOL #1: TOKEN CALCULATOR
+==================================================
+
+Route:
+
+/tools/token-calculator
+
+Purpose:
+
+Estimate token usage from text.
+
+UI:
+
+Large textarea.
+
+Controls:
+
+Model/tokenizer selection where supported.
+
+Initially support an "Estimated tokens" mode.
+
+Show:
+
+- Characters
+- Words
+- Estimated tokens
+- Estimated tokens/word
+
+IMPORTANT:
+
+Do not falsely claim that a simple character/word ratio is exact tokenization.
+
+Clearly label this:
+
+"Estimated token count"
+
+Explain:
+
+"Exact token counts depend on the tokenizer used by the selected model."
+
+Create a tokenizer abstraction so actual tokenizer implementations can be added later.
+
+Keep the implementation modular.
+
+Add copy result button.
+
+==================================================
+10. TOOL #2: LLM COST CALCULATOR
+==================================================
+
+Route:
+
+/tools/llm-cost-calculator
+
+Purpose:
+
+Calculate estimated LLM API costs.
+
+Inputs:
+
+- Provider
+- Model
+- Input tokens
+- Output tokens
+- Requests
+
+Show:
+
+Input cost
+Output cost
+Total cost
+Cost/request
+Cost/1K requests
+Cost/1M requests
+
+Create a centralized model pricing configuration.
+
+DO NOT scatter pricing values throughout components.
+
+Create something like:
+
+lib/pricing/models.ts
+
+Use a typed structure.
+
+Example conceptual structure:
+
+provider
+model
+inputPricePerMillionTokens
+outputPricePerMillionTokens
+currency
+lastUpdated
+
+Do not invent current pricing.
+
+If exact current prices are not available, use clearly marked example/demo pricing and make the pricing configuration easy to update.
+
+Never silently present fake prices as current prices.
+
+Add an informational note:
+
+"Pricing changes over time. Verify against the provider's official pricing before making purchasing decisions."
+
+==================================================
+11. TOOL #3: EMBEDDING COST CALCULATOR
+==================================================
+
+Route:
+
+/tools/embedding-cost-calculator
+
+Inputs:
+
+- Number of documents
+- Average tokens/document
+- Re-index frequency
+- Embedding model
+
+Calculate:
+
+Total tokens
+Estimated embeddings
+Estimated embedding cost
+Cost per document
+
+Allow optional monthly re-indexing.
+
+Show formulas clearly.
+
+Create reusable calculation functions in lib/calculations.
+
+==================================================
+12. TOOL #4: RAG CHUNK CALCULATOR
+==================================================
+
+Route:
+
+/tools/rag-chunk-calculator
+
+Inputs:
+
+- Total document tokens
+- Chunk size
+- Chunk overlap
+
+Calculate:
+
+- Effective chunk size
+- Estimated number of chunks
+- Overlap percentage
+- Estimated embedding count
+
+Clearly explain:
+
+Effective step = chunk size - overlap
+
+Estimated chunks should be calculated carefully and documented.
+
+Handle edge cases:
+
+- overlap >= chunk size
+- zero/negative values
+- very large inputs
+
+Provide an educational explanation of chunk size and overlap.
+
+Do not claim there is one universally correct chunk size.
+
+==================================================
+13. TOOL #5: CONTEXT WINDOW CALCULATOR
+==================================================
+
+Route:
+
+/tools/context-window-calculator
+
+Inputs:
+
+- System prompt tokens
+- User prompt tokens
+- Conversation tokens
+- Retrieved context tokens
+- Tool/function tokens
+- Model context limit
+
+Calculate:
+
+Total tokens
+Remaining tokens
+Context usage percentage
+Remaining percentage
+
+Visualize usage with a simple progress indicator.
+
+Show warning states when usage becomes high.
+
+Avoid arbitrary claims like "80% is always unsafe."
+
+Explain that practical usable context depends on the model and application.
+
+==================================================
+14. TOOL #6: CONFUSION MATRIX CALCULATOR
+==================================================
+
+Route:
+
+/tools/confusion-matrix-calculator
+
+Inputs:
+
+TP
+TN
+FP
+FN
+
+Calculate:
+
+Accuracy
+Precision
+Recall
+F1 Score
+Specificity
+Negative Predictive Value
+False Positive Rate
+False Negative Rate
+
+Handle divide-by-zero cases gracefully.
+
+Show formulas.
+
+Example:
+
+Precision = TP / (TP + FP)
+
+Recall = TP / (TP + FN)
+
+F1 = 2 * Precision * Recall / (Precision + Recall)
+
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+Add educational explanations.
+
+==================================================
+15. TOOL #7: REGRESSION METRICS CALCULATOR
+==================================================
+
+Route:
+
+/tools/regression-metrics-calculator
+
+Allow users to paste actual/predicted values.
+
+Example:
+
+Actual,Predicted
+100,95
+200,210
+300,290
+
+Calculate:
+
+MAE
+MSE
+RMSE
+R²
+MAPE where mathematically valid
+
+Validate:
+
+- equal number of observations
+- numeric values
+- invalid input
+- zero actual values for MAPE
+
+Show formulas.
+
+Do not silently produce misleading MAPE values when actual values are zero.
+
+==================================================
+16. TOOL #8: AI PROJECT COST CALCULATOR
+==================================================
+
+Route:
+
+/tools/ai-project-cost-calculator
+
+This is the flagship tool.
+
+Purpose:
+
+Estimate monthly operating cost of a basic AI application.
+
+Inputs:
+
+Application type:
+
+- LLM chatbot
+- RAG chatbot
+- Document Q&A
+- AI summarization
+- Custom
+
+Usage:
+
+- Monthly users
+- Requests/user/month
+- Average input tokens/request
+- Average output tokens/request
+
+Optional RAG:
+
+- Number of documents
+- Average tokens/document
+- Chunk size
+- Chunk overlap
+- Retrieved chunks/query
+
+Infrastructure:
+
+- Embedding model
+- LLM model
+- Vector database estimate
+- Storage estimate
+
+Calculate:
+
+Monthly requests
+Monthly input tokens
+Monthly output tokens
+Embedding volume
+LLM cost
+Embedding cost
+Infrastructure estimate
+Total monthly estimate
+Cost/user
+Cost/request
+
+Architecture assumptions should be clearly displayed.
+
+Do not present estimates as guarantees.
+
+Allow users to change assumptions.
+
+Add a "Download report" button placeholder if implementing later.
+
+==================================================
+17. CALCULATION ARCHITECTURE
+==================================================
+
+Keep calculations separate from UI.
+
+Use something like:
+
+lib/calculations/
+
+token.ts
+llm-cost.ts
+embedding.ts
+rag.ts
+context.ts
+classification.ts
+regression.ts
+project-cost.ts
+
+Each calculation should be a pure function wherever possible.
+
+Example:
+
+calculateF1(tp, fp, fn)
+
+calculateLlmCost(inputTokens, outputTokens, pricing)
+
+calculateRagChunks(totalTokens, chunkSize, overlap)
+
+Do not put mathematical logic directly into JSX.
+
+Add unit tests for important calculation functions.
+
+==================================================
+18. TYPES
+==================================================
+
+Use strict TypeScript.
+
+Create shared types for:
+
+Tool
+Provider
+Model
+Pricing
+CalculationResult
+FAQ
+Article
+Category
+
+Avoid "any".
+
+Use validation schemas where useful.
+
+==================================================
+19. SEO
+==================================================
+
+SEO is a major part of this project.
+
+Every tool must have:
+
+- unique title
+- unique meta description
+- canonical URL
+- Open Graph metadata
+- semantic H1
+- logical H2 structure
+- internal links
+- FAQ content where appropriate
+- structured data where appropriate
+
+Generate sitemap.xml.
+
+Generate robots.txt.
+
+Use Next.js metadata APIs.
+
+Each calculator page should target a specific search intent.
+
+Examples:
+
+"LLM Cost Calculator"
+"Token Calculator"
+"RAG Chunk Calculator"
+"Embedding Cost Calculator"
+"Confusion Matrix Calculator"
+"F1 Score Calculator"
+
+Do not keyword stuff.
+
+==================================================
+20. SEO CONTENT
+==================================================
+
+Create useful educational content, not filler.
+
+Initial articles:
+
+1. What Are LLM Tokens?
+2. How Does LLM API Pricing Work?
+3. How to Calculate RAG Costs
+4. What Is RAG Chunking?
+5. How Does Chunk Overlap Work?
+6. Embeddings Explained for Developers
+7. Precision vs Recall vs F1 Score
+8. What Is a Context Window?
+9. How Much Does an AI Chatbot Cost?
+10. How to Estimate AI Application Costs
+
+Each article should:
+
+- solve a real question
+- use examples
+- link to relevant calculators
+- link to related articles
+- avoid fabricated facts
+- avoid generic AI-generated fluff
+
+==================================================
+21. SEO INTERNAL LINKING
+==================================================
+
+Build a deliberate internal linking system.
+
+Example:
+
+LLM Cost Calculator
+→ Token Calculator
+→ Context Window Calculator
+→ LLM Pricing Guide
+→ AI Project Cost Calculator
+
+RAG Chunk Calculator
+→ Embedding Calculator
+→ RAG Cost Calculator
+→ RAG Chunking Guide
+
+Confusion Matrix
+→ F1 Calculator
+→ Precision/Recall Guide
+
+Do not leave pages isolated.
+
+==================================================
+22. STRUCTURED DATA
+==================================================
+
+Where appropriate implement:
+
+WebSite schema
+WebPage schema
+SoftwareApplication schema where valid
+FAQPage schema only when appropriate and compliant with current search engine guidance
+Article schema for educational pages
+
+Do not add structured data that does not match visible content.
+
+==================================================
+23. ACCESSIBILITY
+==================================================
+
+Follow accessibility best practices.
+
+Requirements:
+
+- keyboard navigation
+- visible focus states
+- semantic HTML
+- proper labels
+- aria attributes where required
+- sufficient contrast
+- accessible error messages
+- screen-reader-friendly result updates
+
+Do not rely only on color to communicate errors/warnings.
+
+==================================================
+24. PERFORMANCE
+==================================================
+
+Performance is important.
+
+Optimize for:
+
+- fast initial page load
+- minimal JavaScript
+- optimized fonts
+- optimized images
+- no unnecessary client-side libraries
+- static rendering wherever possible
+
+Calculators may use client components only where necessary.
+
+Avoid unnecessary API requests.
+
+==================================================
+25. ERROR HANDLING
+==================================================
+
+Every calculator needs robust validation.
+
+Handle:
+
+- empty input
+- negative values where invalid
+- zero values where problematic
+- extremely large values
+- malformed CSV
+- invalid numeric input
+- divide-by-zero
+- invalid overlap
+- invalid model selection
+
+Never allow NaN or Infinity to appear in the UI.
+
+Display friendly errors.
+
+==================================================
+26. PRIVACY
+==================================================
+
+Because the calculators should operate locally:
+
+Do not send user-entered calculator data to a backend.
+
+For text-based tools, clearly state:
+
+"Your input is processed in your browser."
+
+Do not collect text entered into calculators.
+
+Do not add analytics that captures calculator input.
+
+==================================================
+27. ANALYTICS
+==================================================
+
+Prepare analytics architecture but keep it privacy-conscious.
+
+Track only useful anonymous events such as:
+
+tool_view
+tool_calculation
+tool_copy_result
+
+Never send:
+
+- pasted text
+- document contents
+- user-entered prompts
+- personal information
+
+Keep analytics implementation optional/configurable through environment variables.
+
+==================================================
+28. ADS / MONETIZATION
+==================================================
+
+Do NOT implement ads in the first development pass.
+
+Prepare appropriate locations for future advertising without harming UX.
+
+Possible future monetization:
+
+1. Display ads
+2. Premium tools
+3. Saved projects
+4. PDF reports
+5. API access
+6. AI architecture estimator
+7. Affiliate links to relevant developer services
+
+Do not add fake pricing or fake premium functionality.
+
+==================================================
+29. FUTURE ROADMAP
+==================================================
+
+Design the architecture so these can be added later:
+
+Phase 2:
+
+- authentication
+- saved calculations
+- shareable calculation URLs
+- calculation history
+- downloadable reports
+
+Phase 3:
+
+- API
+- usage dashboard
+- premium subscription
+- team accounts
+
+Phase 4:
+
+AI-powered features:
+
+- AI architecture estimator
+- AI cost optimization suggestions
+- RAG architecture recommendations
+- model comparison
+- project cost simulation
+
+Do not implement these now unless necessary for the MVP.
+
+==================================================
+30. PROJECT STRUCTURE
+==================================================
+
+Use a clean structure similar to:
+
+app/
+  page.tsx
+  tools/
+    page.tsx
+    token-calculator/
+      page.tsx
+    llm-cost-calculator/
+      page.tsx
+    embedding-cost-calculator/
+      page.tsx
+    rag-chunk-calculator/
+      page.tsx
+    context-window-calculator/
+      page.tsx
+    confusion-matrix-calculator/
+      page.tsx
+    regression-metrics-calculator/
+      page.tsx
+    ai-project-cost-calculator/
+      page.tsx
+  learn/
+    page.tsx
+    ...
+  about/
+  contact/
+
+components/
+  ui/
+  layout/
+  tools/
+  calculator/
+
+lib/
+  calculations/
+  pricing/
+  seo/
+  utils/
+  validation/
+
+content/
+  learn/
+
+tests/
+
+public/
+
+==================================================
+31. REUSABLE COMPONENTS
+==================================================
+
+Create reusable components:
+
+CalculatorCard
+CalculatorInput
+NumberInput
+SelectInput
+TextareaInput
+ResultCard
+ResultGrid
+FormulaBlock
+InfoBox
+WarningBox
+CopyButton
+ResetButton
+ToolCard
+ToolCategory
+ArticleCard
+FAQ
+Breadcrumbs
+
+Avoid duplicating UI logic across calculator pages.
+
+==================================================
+32. DESIGN SYSTEM
+==================================================
+
+Create consistent styles for:
+
+- page containers
+- cards
+- inputs
+- buttons
+- headings
+- body text
+- muted text
+- warnings
+- errors
+- results
+- formulas
+- code snippets
+
+Inputs should feel excellent to use.
+
+Calculator results should be visually obvious.
+
+==================================================
+33. MOBILE EXPERIENCE
+==================================================
+
+The website must work extremely well on mobile.
+
+Test:
+
+- 320px
+- 375px
+- 390px
+- 768px
+- desktop widths
+
+Do not simply shrink desktop UI.
+
+Make calculator forms stack naturally.
+
+Tables should become scrollable or responsive.
+
+==================================================
+34. TESTING
+==================================================
+
+Create tests for all mathematical functions.
+
+At minimum test:
+
+Token estimation
+LLM cost
+Embedding cost
+RAG chunks
+Context calculations
+Accuracy
+Precision
+Recall
+F1
+Specificity
+MAE
+MSE
+RMSE
+R²
+MAPE
+
+Include edge cases.
+
+Run:
+
+npm run lint
+npm run test
+npm run build
+
+Fix all errors.
+
+==================================================
+35. DOCUMENTATION
+==================================================
+
+Create README.md containing:
+
+- project overview
+- features
+- architecture
+- local development
+- environment variables
+- testing
+- deployment
+- adding a new calculator
+- updating model pricing
+- adding a new article
+
+Also create:
+
+.env.example
+
+Do not include secrets.
+
+==================================================
+36. IMPORTANT ACCURACY RULES
+==================================================
+
+Accuracy is more important than pretending the tool knows everything.
+
+Never fabricate:
+
+- model pricing
+- model context windows
+- tokenization results
+- infrastructure pricing
+- benchmark results
+- user statistics
+- market statistics
+
+When information changes over time, isolate it in configuration.
+
+Clearly identify estimates.
+
+Use formulas that can be independently verified.
+
+==================================================
+37. DEVELOPMENT PROCESS
+==================================================
+
+Work incrementally.
+
+First:
+
+1. Inspect the repository.
+2. Determine whether an existing application exists.
+3. Do not destroy existing useful code.
+4. Set up the project if empty.
+5. Establish architecture.
+6. Build the design system.
+7. Build homepage.
+8. Build tools one by one.
+9. Add educational content.
+10. Add SEO.
+11. Add tests.
+12. Run lint.
+13. Run tests.
+14. Run production build.
+15. Fix all issues.
+16. Perform a final code-quality review.
+
+After each major stage, verify the application actually works.
+
+Do not leave TODO placeholders for core functionality.
+
+==================================================
+38. IMPORTANT IMPLEMENTATION PRINCIPLE
+==================================================
+
+Build the smallest useful version first.
+
+Do NOT over-engineer.
+
+Do NOT create a backend unless required.
+
+Do NOT create a database unless required.
+
+Do NOT add authentication.
+
+Do NOT add payment processing.
+
+Do NOT add AI API calls.
+
+Do NOT add unnecessary dependencies.
+
+The first version should be a fast, SEO-friendly, client-side AI engineering toolkit.
+
+==================================================
+39. QUALITY BAR
+==================================================
+
+The final result should feel like something a professional developer would actually bookmark.
+
+It should NOT feel like:
+
+- a student project
+- a template
+- an AI-generated demo
+- a collection of disconnected calculators
+
+Every page should feel like part of the same product.
+
+Prioritize:
+
+1. Correctness
+2. UX
+3. Performance
+4. SEO
+5. Accessibility
+6. Maintainability
+7. Extensibility
+
+==================================================
+40. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+The project is complete only when:
+
+- Homepage works
+- All calculator routes work
+- Calculations are correct
+- Inputs validate correctly
+- No NaN/Infinity appears
+- Mobile layout works
+- Dark/light mode works if implemented
+- Navigation works
+- Internal links work
+- Metadata exists
+- Sitemap exists
+- Robots exists
+- Educational pages exist
+- Tests pass
+- Lint passes
+- Production build passes
+- No TypeScript errors
+- No console errors
+- README is complete
+- .env.example exists
+- No fake claims are present
+- No sensitive calculator input is sent to a server
+
+Before finishing, review the entire application as both:
+
+1. A first-time user
+2. An AI/ML engineer
+
+Fix anything that feels confusing, unnecessarily complicated, slow, or unprofessional.
+
+Do not stop after generating files. Actually run the application, test the important flows, and fix problems you find.
