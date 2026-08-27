@@ -30,10 +30,64 @@ const ALL_STEPS: WizardStep[] = [
   { id: "optimization", label: "Optimization" },
 ];
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+// Deliberately strict: a saved draft that doesn't match this shape exactly
+// (corrupted, from a future schema version, or hand-edited in devtools) is
+// discarded in favor of fresh defaults rather than partially trusted, since
+// a shallow check could let non-finite values reach the calculation engine.
 function isValidPlannerState(value: unknown): value is PlannerState {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return typeof v.appType === "string" && typeof v.usage === "object" && typeof v.rag === "object";
+  if (typeof v.appType !== "string") return false;
+
+  const usage = v.usage as Record<string, unknown> | undefined;
+  if (
+    !usage ||
+    !isFiniteNumber(usage.monthlyUsers) ||
+    !isFiniteNumber(usage.requestsPerUserPerMonth) ||
+    !isFiniteNumber(usage.avgInputTokens) ||
+    !isFiniteNumber(usage.avgOutputTokens) ||
+    !isFiniteNumber(usage.peakMultiplier)
+  ) {
+    return false;
+  }
+
+  const llmModel = v.llmModel as Record<string, unknown> | undefined;
+  if (!llmModel || typeof llmModel.provider !== "string" || typeof llmModel.model !== "string") {
+    return false;
+  }
+
+  const rag = v.rag as Record<string, unknown> | undefined;
+  if (
+    !rag ||
+    !isFiniteNumber(rag.documents) ||
+    !isFiniteNumber(rag.avgTokensPerDocument) ||
+    !isFiniteNumber(rag.chunkSize) ||
+    !isFiniteNumber(rag.chunkOverlap) ||
+    !isFiniteNumber(rag.retrievedChunksPerQuery) ||
+    !isFiniteNumber(rag.reindexesPerMonth) ||
+    typeof rag.embeddingProvider !== "string" ||
+    typeof rag.embeddingModel !== "string"
+  ) {
+    return false;
+  }
+
+  const infra = v.infrastructure as Record<string, unknown> | undefined;
+  if (
+    !infra ||
+    !isFiniteNumber(infra.vectorDbMonthlyEstimate) ||
+    !isFiniteNumber(infra.storageMonthlyEstimate) ||
+    !isFiniteNumber(infra.cachingMonthlyEstimate) ||
+    !isFiniteNumber(infra.hostingMonthlyEstimate) ||
+    !isFiniteNumber(infra.otherMonthlyEstimate)
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 export function PlannerWizard() {
