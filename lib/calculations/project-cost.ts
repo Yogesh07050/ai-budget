@@ -2,7 +2,15 @@ import { calculateLlmCost } from "./llm-cost";
 import { calculateEmbeddingCost } from "./embedding";
 import type { ModelPricing, EmbeddingModelPricing } from "@/lib/types";
 
-export type AppType = "llm-chatbot" | "rag-chatbot" | "document-qa" | "summarization" | "custom";
+export type AppType =
+  | "chatbot"
+  | "rag-chatbot"
+  | "document-qa"
+  | "summarizer"
+  | "content-generator"
+  | "agent"
+  | "classification"
+  | "custom";
 
 export interface RagUsageInput {
   documents: number;
@@ -11,6 +19,14 @@ export interface RagUsageInput {
   chunkOverlap: number;
   retrievedChunksPerQuery: number;
   reindexesPerMonth: number;
+}
+
+export interface InfrastructureInput {
+  vectorDbMonthlyEstimate: number;
+  storageMonthlyEstimate: number;
+  cachingMonthlyEstimate: number;
+  hostingMonthlyEstimate: number;
+  otherMonthlyEstimate: number;
 }
 
 export interface ProjectCostInput {
@@ -23,8 +39,7 @@ export interface ProjectCostInput {
   rag: RagUsageInput;
   llmPricing: Pick<ModelPricing, "inputPricePerMillionTokens" | "outputPricePerMillionTokens">;
   embeddingPricing: Pick<EmbeddingModelPricing, "pricePerMillionTokens">;
-  vectorDbMonthlyEstimate: number;
-  storageMonthlyEstimate: number;
+  infrastructure: InfrastructureInput;
 }
 
 export interface ProjectCostResult {
@@ -34,12 +49,21 @@ export interface ProjectCostResult {
   embeddingVolumeTokens: number;
   llmCost: number;
   embeddingCost: number;
+  infrastructureBreakdown: { key: keyof InfrastructureInput; label: string; amount: number }[];
   infrastructureEstimate: number;
   totalMonthlyEstimate: number;
   costPerUser: number;
   costPerRequest: number;
   warnings: string[];
 }
+
+const INFRA_LABELS: Record<keyof InfrastructureInput, string> = {
+  vectorDbMonthlyEstimate: "Vector database",
+  storageMonthlyEstimate: "Storage",
+  cachingMonthlyEstimate: "Caching",
+  hostingMonthlyEstimate: "Hosting",
+  otherMonthlyEstimate: "Other",
+};
 
 export function calculateProjectCost(input: ProjectCostInput): ProjectCostResult {
   const {
@@ -51,8 +75,7 @@ export function calculateProjectCost(input: ProjectCostInput): ProjectCostResult
     rag,
     llmPricing,
     embeddingPricing,
-    vectorDbMonthlyEstimate,
-    storageMonthlyEstimate,
+    infrastructure,
   } = input;
 
   const warnings: string[] = [];
@@ -92,8 +115,18 @@ export function calculateProjectCost(input: ProjectCostInput): ProjectCostResult
     }
   }
 
-  const infrastructureEstimate =
-    Math.max(0, vectorDbMonthlyEstimate) + Math.max(0, storageMonthlyEstimate);
+  const infrastructureBreakdown = (
+    Object.keys(INFRA_LABELS) as (keyof InfrastructureInput)[]
+  ).map((key) => ({
+    key,
+    label: INFRA_LABELS[key],
+    amount: Math.max(0, infrastructure[key]),
+  }));
+
+  const infrastructureEstimate = infrastructureBreakdown.reduce(
+    (sum, item) => sum + item.amount,
+    0
+  );
 
   const totalMonthlyEstimate = llm.totalCost + embeddingCost + infrastructureEstimate;
   const costPerUser = monthlyUsers > 0 ? totalMonthlyEstimate / monthlyUsers : 0;
@@ -106,6 +139,7 @@ export function calculateProjectCost(input: ProjectCostInput): ProjectCostResult
     embeddingVolumeTokens,
     llmCost: llm.totalCost,
     embeddingCost,
+    infrastructureBreakdown,
     infrastructureEstimate,
     totalMonthlyEstimate,
     costPerUser,

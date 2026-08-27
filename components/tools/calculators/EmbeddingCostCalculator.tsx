@@ -11,7 +11,7 @@ import { InfoBox } from "@/components/ui/InfoBox";
 import { validateNumberInput } from "@/lib/validation/number";
 import { calculateEmbeddingCost } from "@/lib/calculations/embedding";
 import { EMBEDDING_MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
-import { formatCurrency, formatNumber } from "@/lib/utils/format";
+import { formatINR, formatNumber, formatUSD } from "@/lib/utils/format";
 import { trackToolCalculation, trackToolView, trackCopyResult } from "@/lib/analytics";
 
 const DEFAULTS = { documents: "1000", avgTokens: "500", reindexes: "1" };
@@ -108,8 +108,8 @@ export function EmbeddingCostCalculator() {
             items={[
               { label: "Total tokens", value: formatNumber(result.totalTokens) },
               { label: "Estimated embeddings", value: formatNumber(result.estimatedEmbeddings) },
-              { label: "Estimated cost", value: formatCurrency(result.estimatedCost), emphasis: true },
-              { label: "Cost / document", value: formatCurrency(result.costPerDocument) },
+              { label: "Estimated cost", value: formatINR(result.estimatedCost), emphasis: true },
+              { label: "Cost / document", value: formatINR(result.costPerDocument) },
             ]}
           />
         ) : (
@@ -117,12 +117,17 @@ export function EmbeddingCostCalculator() {
         )}
 
         <InfoBox tone="warning">
-          {PRICING_DISCLAIMER} Pricing last reviewed {pricing.lastUpdated}.
+          {PRICING_DISCLAIMER} Source rate: {formatUSD(pricing.pricePerMillionTokens, { maximumFractionDigits: 3 })} per 1M
+          tokens, verified {pricing.lastUpdated} against{" "}
+          <a href={pricing.source} target="_blank" rel="noreferrer" className="underline">
+            the provider&apos;s pricing page
+          </a>
+          .
         </InfoBox>
 
         <div className="flex gap-3">
           <CopyButton
-            getText={() => (result ? `Estimated embedding cost: ${formatCurrency(result.estimatedCost)}` : "")}
+            getText={() => (result ? `Estimated embedding cost: ${formatINR(result.estimatedCost)}` : "")}
             onCopy={() => trackCopyResult("embedding-cost-calculator")}
           />
           <ResetButton onClick={reset} />

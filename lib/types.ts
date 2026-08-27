@@ -13,6 +13,8 @@ export interface ModelPricing {
   contextWindowTokens: number;
   currency: "USD";
   lastUpdated: string;
+  source: string;
+  notes?: string;
 }
 
 export interface EmbeddingModelPricing {
@@ -24,6 +26,7 @@ export interface EmbeddingModelPricing {
   dimensions: number;
   currency: "USD";
   lastUpdated: string;
+  source: string;
 }
 
 export interface CalculationResult<T = Record<string, number>> {

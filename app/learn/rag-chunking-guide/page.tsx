@@ -46,12 +46,12 @@ export default function Page() {
         always invalid.
       </p>
 
-      <h2>There&apos;s no universally correct chunk size</h2>
+      <h2>Picking values for your documents</h2>
       <p>
-        The right chunk size and overlap depend on your documents (dense technical text vs.
-        conversational transcripts), your embedding model, and how your retrieval step uses the
-        results. Common starting points are chunk sizes in the 200–800 token range with 10–20%
-        overlap, but treat that as a starting point to test, not a rule.
+        The right chunk size and overlap depend on your documents, your embedding model, and how
+        your retrieval step uses the results — see{" "}
+        <Link href="/learn/choosing-chunk-size-and-overlap">Choosing Chunk Size and Overlap</Link>{" "}
+        for practical starting points.
       </p>
       <p>
         Use the <Link href="/tools/rag-chunk-calculator">RAG Chunk Calculator</Link> to see how a

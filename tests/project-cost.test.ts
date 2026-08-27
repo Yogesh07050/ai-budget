@@ -13,10 +13,18 @@ const baseRag = {
   reindexesPerMonth: 0,
 };
 
+const noInfra = {
+  vectorDbMonthlyEstimate: 0,
+  storageMonthlyEstimate: 0,
+  cachingMonthlyEstimate: 0,
+  hostingMonthlyEstimate: 0,
+  otherMonthlyEstimate: 0,
+};
+
 describe("calculateProjectCost", () => {
   it("computes monthly requests from users × requests/user", () => {
     const result = calculateProjectCost({
-      appType: "llm-chatbot",
+      appType: "chatbot",
       monthlyUsers: 100,
       requestsPerUserPerMonth: 10,
       avgInputTokens: 100,
@@ -25,8 +33,7 @@ describe("calculateProjectCost", () => {
       rag: baseRag,
       llmPricing,
       embeddingPricing,
-      vectorDbMonthlyEstimate: 0,
-      storageMonthlyEstimate: 0,
+      infrastructure: noInfra,
     });
     expect(result.monthlyRequests).toBe(1000);
     expect(result.embeddingCost).toBe(0);
@@ -34,7 +41,7 @@ describe("calculateProjectCost", () => {
 
   it("adds retrieved chunk tokens to input tokens when RAG is enabled", () => {
     const withoutRag = calculateProjectCost({
-      appType: "llm-chatbot",
+      appType: "chatbot",
       monthlyUsers: 10,
       requestsPerUserPerMonth: 10,
       avgInputTokens: 100,
@@ -43,8 +50,7 @@ describe("calculateProjectCost", () => {
       rag: baseRag,
       llmPricing,
       embeddingPricing,
-      vectorDbMonthlyEstimate: 0,
-      storageMonthlyEstimate: 0,
+      infrastructure: noInfra,
     });
 
     const withRag = calculateProjectCost({
@@ -57,15 +63,14 @@ describe("calculateProjectCost", () => {
       rag: { ...baseRag, documents: 100, avgTokensPerDocument: 200, retrievedChunksPerQuery: 4 },
       llmPricing,
       embeddingPricing,
-      vectorDbMonthlyEstimate: 0,
-      storageMonthlyEstimate: 0,
+      infrastructure: noInfra,
     });
 
     expect(withRag.monthlyInputTokens).toBeGreaterThan(withoutRag.monthlyInputTokens);
     expect(withRag.embeddingCost).toBeGreaterThan(0);
   });
 
-  it("sums LLM cost, embedding cost, and infrastructure into the total", () => {
+  it("sums LLM cost, embedding cost, and all infrastructure categories into the total", () => {
     const result = calculateProjectCost({
       appType: "rag-chatbot",
       monthlyUsers: 10,
@@ -76,11 +81,17 @@ describe("calculateProjectCost", () => {
       rag: { ...baseRag, documents: 100, avgTokensPerDocument: 200 },
       llmPricing,
       embeddingPricing,
-      vectorDbMonthlyEstimate: 20,
-      storageMonthlyEstimate: 5,
+      infrastructure: {
+        vectorDbMonthlyEstimate: 20,
+        storageMonthlyEstimate: 5,
+        cachingMonthlyEstimate: 3,
+        hostingMonthlyEstimate: 15,
+        otherMonthlyEstimate: 2,
+      },
     });
 
-    expect(result.infrastructureEstimate).toBe(25);
+    expect(result.infrastructureEstimate).toBe(45);
+    expect(result.infrastructureBreakdown).toHaveLength(5);
     expect(result.totalMonthlyEstimate).toBeCloseTo(
       result.llmCost + result.embeddingCost + result.infrastructureEstimate
     );
@@ -88,7 +99,7 @@ describe("calculateProjectCost", () => {
 
   it("returns zero cost per user and per request with zero users", () => {
     const result = calculateProjectCost({
-      appType: "llm-chatbot",
+      appType: "chatbot",
       monthlyUsers: 0,
       requestsPerUserPerMonth: 10,
       avgInputTokens: 100,
@@ -97,10 +108,25 @@ describe("calculateProjectCost", () => {
       rag: baseRag,
       llmPricing,
       embeddingPricing,
-      vectorDbMonthlyEstimate: 0,
-      storageMonthlyEstimate: 0,
+      infrastructure: noInfra,
     });
     expect(result.costPerUser).toBe(0);
     expect(result.costPerRequest).toBe(0);
+  });
+
+  it("ignores negative infrastructure inputs instead of subtracting them", () => {
+    const result = calculateProjectCost({
+      appType: "chatbot",
+      monthlyUsers: 10,
+      requestsPerUserPerMonth: 10,
+      avgInputTokens: 100,
+      avgOutputTokens: 100,
+      ragEnabled: false,
+      rag: baseRag,
+      llmPricing,
+      embeddingPricing,
+      infrastructure: { ...noInfra, hostingMonthlyEstimate: -50 },
+    });
+    expect(result.infrastructureEstimate).toBe(0);
   });
 });

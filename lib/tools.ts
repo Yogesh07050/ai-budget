@@ -22,6 +22,13 @@ export const TOOLS: ToolMeta[] = [
     category: "llm",
   },
   {
+    slug: "model-comparison",
+    name: "Model Comparison",
+    shortName: "Model Comparison",
+    description: "Compare LLM pricing and context windows side by side, for your own usage.",
+    category: "llm",
+  },
+  {
     slug: "context-window-calculator",
     name: "Context Window Calculator",
     shortName: "Context Window Calculator",

@@ -5,9 +5,10 @@ const columns = [
   {
     title: "Product",
     links: [
+      { href: "/planner", label: "Planner" },
       { href: "/tools", label: "Tools" },
+      { href: "/tools/model-comparison", label: "Model Comparison" },
       { href: "/learn", label: "Learn" },
-      { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
     ],
   },
@@ -26,10 +27,10 @@ export function Footer() {
       <Container className="py-12">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           <div className="col-span-2 sm:col-span-2">
-            <div className="text-lg font-semibold text-foreground">AIKit</div>
+            <div className="text-lg font-semibold text-foreground">AI Budget</div>
             <p className="mt-2 max-w-xs text-sm text-muted-foreground">
-              AI Engineering Toolkit — fast, practical utilities for LLM and ML engineering,
-              free and without signup.
+              Plan the cost of your AI application before you build it — free calculators plus a
+              guided budget planner, no signup required.
             </p>
           </div>
           {columns.map((column) => (
@@ -53,11 +54,11 @@ export function Footer() {
 
         <div className="mt-10 border-t border-border pt-6">
           <p className="text-xs text-muted-foreground">
-            Calculations are estimates and should be verified against the pricing/model
-            documentation of the provider being used.
+            Estimates only — actual cost may vary. Verify current pricing against the provider&apos;s
+            official documentation before making a purchasing decision.
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            © {new Date().getFullYear()} AIKit. All calculations run in your browser.
+            © {new Date().getFullYear()} AI Budget. All calculations run in your browser.
           </p>
         </div>
       </Container>

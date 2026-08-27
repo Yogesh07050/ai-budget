@@ -20,15 +20,33 @@ export const ARTICLES: ArticleMeta[] = [
     category: "llm",
   },
   {
+    slug: "what-is-rag",
+    title: "What Is RAG?",
+    description: "How retrieval-augmented generation works and why applications use it.",
+    category: "rag",
+  },
+  {
     slug: "embedding-cost-guide",
-    title: "Embeddings Explained for Developers",
+    title: "What Are Embeddings?",
     description: "What embeddings are, how embedding pricing works, and how costs scale.",
     category: "rag",
   },
   {
     slug: "rag-chunking-guide",
-    title: "What Is RAG Chunking? (Chunk Size and Overlap)",
-    description: "How chunk size and overlap affect retrieval quality and embedding cost.",
+    title: "How RAG Chunking Works",
+    description: "Why documents are split into chunks before retrieval, and how it's done.",
+    category: "rag",
+  },
+  {
+    slug: "choosing-chunk-size-and-overlap",
+    title: "Choosing Chunk Size and Overlap",
+    description: "Practical guidance for picking chunk size and overlap for your own documents.",
+    category: "rag",
+  },
+  {
+    slug: "how-much-does-a-rag-chatbot-cost",
+    title: "How Much Does a RAG Chatbot Cost?",
+    description: "A worked example combining LLM, embedding, and infrastructure cost for RAG.",
     category: "rag",
   },
   {
@@ -36,6 +54,12 @@ export const ARTICLES: ArticleMeta[] = [
     title: "Precision vs Recall vs F1 Score",
     description: "What each classification metric measures and when to prioritize which one.",
     category: "ml",
+  },
+  {
+    slug: "how-to-calculate-ai-application-costs",
+    title: "How to Calculate AI Application Costs",
+    description: "A framework for estimating the full monthly cost of an AI application.",
+    category: "rag",
   },
 ];
 

@@ -11,7 +11,7 @@ import { InfoBox } from "@/components/ui/InfoBox";
 import { validateNumberInput } from "@/lib/validation/number";
 import { calculateLlmCost } from "@/lib/calculations/llm-cost";
 import { MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
-import { formatCurrency, formatNumber } from "@/lib/utils/format";
+import { formatINR, formatNumber, formatUSD } from "@/lib/utils/format";
 import { trackToolCalculation, trackToolView, trackCopyResult } from "@/lib/analytics";
 
 const DEFAULTS = { inputTokens: "500", outputTokens: "500", requests: "1000" };
@@ -101,12 +101,12 @@ export function LlmCostCalculator() {
         {result ? (
           <ResultGrid
             items={[
-              { label: "Input cost", value: formatCurrency(result.inputCost) },
-              { label: "Output cost", value: formatCurrency(result.outputCost) },
-              { label: "Total cost", value: formatCurrency(result.totalCost), emphasis: true },
-              { label: "Cost / request", value: formatCurrency(result.costPerRequest) },
-              { label: "Cost / 1K requests", value: formatCurrency(result.costPer1KRequests) },
-              { label: "Cost / 1M requests", value: formatCurrency(result.costPer1MRequests) },
+              { label: "Input cost", value: formatINR(result.inputCost) },
+              { label: "Output cost", value: formatINR(result.outputCost) },
+              { label: "Total cost", value: formatINR(result.totalCost), emphasis: true },
+              { label: "Cost / request", value: formatINR(result.costPerRequest) },
+              { label: "Cost / 1K requests", value: formatINR(result.costPer1KRequests) },
+              { label: "Cost / 1M requests", value: formatINR(result.costPer1MRequests) },
             ]}
           />
         ) : (
@@ -114,13 +114,19 @@ export function LlmCostCalculator() {
         )}
 
         <InfoBox tone="warning">
-          {PRICING_DISCLAIMER} Model context window: {formatNumber(pricing.contextWindowTokens)}{" "}
-          tokens. Pricing last reviewed {pricing.lastUpdated}.
+          {PRICING_DISCLAIMER} Source rate: {formatUSD(pricing.inputPricePerMillionTokens)} /{" "}
+          {formatUSD(pricing.outputPricePerMillionTokens)} per 1M tokens (input/output),
+          verified {pricing.lastUpdated} against{" "}
+          <a href={pricing.source} target="_blank" rel="noreferrer" className="underline">
+            the provider&apos;s pricing page
+          </a>
+          . Context window: {formatNumber(pricing.contextWindowTokens)} tokens.
+          {pricing.notes && ` ${pricing.notes}`}
         </InfoBox>
 
         <div className="flex gap-3">
           <CopyButton
-            getText={() => (result ? `Total estimated cost: ${formatCurrency(result.totalCost)}` : "")}
+            getText={() => (result ? `Total estimated cost: ${formatINR(result.totalCost)}` : "")}
             onCopy={() => trackCopyResult("llm-cost-calculator")}
           />
           <ResetButton onClick={reset} />

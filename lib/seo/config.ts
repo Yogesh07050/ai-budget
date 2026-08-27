@@ -1,7 +1,7 @@
 export const siteConfig = {
-  name: "AIKit",
-  tagline: "AI Engineering Toolkit",
+  name: "AI Budget",
+  tagline: "Plan the cost of your AI application before you build it.",
   description:
-    "Fast, practical tools for LLM costs, tokens, embeddings, RAG, context windows, and machine learning metrics — no signup required.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    "Estimate LLM, RAG, embedding, and infrastructure costs for your AI application. Free calculators plus a guided budget planner — no signup required.",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.aibudget.in",
 };

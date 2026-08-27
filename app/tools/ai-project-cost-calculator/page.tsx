@@ -4,12 +4,11 @@ import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 import { AiProjectCostCalculator } from "@/components/tools/calculators/AiProjectCostCalculator";
 import { FormulaBlock } from "@/components/ui/FormulaBlock";
 import { FAQSection } from "@/components/tools/FAQSection";
-import { RelatedLinks } from "@/components/tools/RelatedLinks";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ToolPageAside } from "@/components/tools/ToolPageAside";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { softwareApplicationJsonLd, faqPageJsonLd } from "@/lib/seo/structured-data";
-import { getToolBySlug, getRelatedTools } from "@/lib/tools";
-import { getArticlesByCategory } from "@/content/learn";
+import { getToolBySlug } from "@/lib/tools";
 
 const tool = getToolBySlug("ai-project-cost-calculator")!;
 const PATH = "/tools/ai-project-cost-calculator";
@@ -62,19 +61,7 @@ cost / request   = total cost / monthly requests`}
           <FAQSection items={FAQS} />
         </div>
 
-        <aside className="space-y-8">
-          <RelatedLinks
-            title="Related tools"
-            links={getRelatedTools(tool.slug).map((t) => ({ href: `/tools/${t.slug}`, label: t.name }))}
-          />
-          <RelatedLinks
-            title="Related guides"
-            links={getArticlesByCategory(tool.category, undefined, 2).map((a) => ({
-              href: `/learn/${a.slug}`,
-              label: a.title,
-            }))}
-          />
-        </aside>
+        <ToolPageAside tool={tool} />
       </div>
     </Container>
   );

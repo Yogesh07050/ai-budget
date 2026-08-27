@@ -7,20 +7,26 @@ import { SelectInput } from "@/components/ui/SelectInput";
 import { ResultGrid } from "@/components/ui/ResultGrid";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ResetButton } from "@/components/ui/ResetButton";
+import { LinkButton } from "@/components/ui/Button";
 import { InfoBox, WarningBox } from "@/components/ui/InfoBox";
 import { validateNumberInput } from "@/lib/validation/number";
 import { calculateProjectCost, type AppType } from "@/lib/calculations/project-cost";
 import { MODEL_PRICING, EMBEDDING_MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
-import { formatCurrency, formatNumber } from "@/lib/utils/format";
+import { formatINR, formatNumber } from "@/lib/utils/format";
 import { trackToolCalculation, trackToolView, trackCopyResult } from "@/lib/analytics";
 
 const APP_TYPES: { value: AppType; label: string }[] = [
-  { value: "llm-chatbot", label: "LLM chatbot" },
-  { value: "rag-chatbot", label: "RAG chatbot" },
+  { value: "chatbot", label: "AI Chatbot" },
+  { value: "rag-chatbot", label: "RAG Chatbot" },
   { value: "document-qa", label: "Document Q&A" },
-  { value: "summarization", label: "AI summarization" },
-  { value: "custom", label: "Custom" },
+  { value: "summarizer", label: "AI Summarizer" },
+  { value: "content-generator", label: "AI Content Generator" },
+  { value: "agent", label: "AI Agent" },
+  { value: "classification", label: "Classification System" },
+  { value: "custom", label: "Custom AI Application" },
 ];
+
+const RAG_DEFAULT_TYPES: AppType[] = ["rag-chatbot", "document-qa"];
 
 const DEFAULTS = {
   monthlyUsers: "1000",
@@ -35,6 +41,9 @@ const DEFAULTS = {
   reindexes: "1",
   vectorDb: "20",
   storage: "5",
+  caching: "5",
+  hosting: "25",
+  other: "5",
 };
 
 export function AiProjectCostCalculator() {
@@ -57,12 +66,15 @@ export function AiProjectCostCalculator() {
   );
   const [vectorDb, setVectorDb] = useState(DEFAULTS.vectorDb);
   const [storage, setStorage] = useState(DEFAULTS.storage);
+  const [caching, setCaching] = useState(DEFAULTS.caching);
+  const [hosting, setHosting] = useState(DEFAULTS.hosting);
+  const [other, setOther] = useState(DEFAULTS.other);
 
   useEffect(() => {
     trackToolView("ai-project-cost-calculator");
   }, []);
 
-  const ragEnabled = appType === "rag-chatbot" || appType === "document-qa";
+  const ragEnabled = RAG_DEFAULT_TYPES.includes(appType);
 
   const llmPricing = useMemo(
     () => MODEL_PRICING.find((m) => `${m.provider}:${m.model}` === llmModelKey) ?? MODEL_PRICING[0],
@@ -88,6 +100,9 @@ export function AiProjectCostCalculator() {
     reindexes: validateNumberInput(reindexes, "Re-indexes/month", { allowZero: true, min: 0 }),
     vectorDb: validateNumberInput(vectorDb, "Vector database estimate", { allowZero: true }),
     storage: validateNumberInput(storage, "Storage estimate", { allowZero: true }),
+    caching: validateNumberInput(caching, "Caching estimate", { allowZero: true }),
+    hosting: validateNumberInput(hosting, "Hosting estimate", { allowZero: true }),
+    other: validateNumberInput(other, "Other infrastructure estimate", { allowZero: true }),
   };
 
   const relevantFields = ragEnabled
@@ -97,6 +112,8 @@ export function AiProjectCostCalculator() {
         requestsPerUser: fields.requestsPerUser,
         avgInputTokens: fields.avgInputTokens,
         avgOutputTokens: fields.avgOutputTokens,
+        hosting: fields.hosting,
+        other: fields.other,
       };
 
   const hasError = Object.values(relevantFields).some((f) => f.error);
@@ -120,8 +137,13 @@ export function AiProjectCostCalculator() {
       },
       llmPricing,
       embeddingPricing,
-      vectorDbMonthlyEstimate: fields.vectorDb.value,
-      storageMonthlyEstimate: fields.storage.value,
+      infrastructure: {
+        vectorDbMonthlyEstimate: ragEnabled ? fields.vectorDb.value : 0,
+        storageMonthlyEstimate: ragEnabled ? fields.storage.value : 0,
+        cachingMonthlyEstimate: ragEnabled ? fields.caching.value : 0,
+        hostingMonthlyEstimate: fields.hosting.value,
+        otherMonthlyEstimate: fields.other.value,
+      },
     });
   }, [
     hasError,
@@ -141,6 +163,9 @@ export function AiProjectCostCalculator() {
     fields.reindexes.value,
     fields.vectorDb.value,
     fields.storage.value,
+    fields.caching.value,
+    fields.hosting.value,
+    fields.other.value,
   ]);
 
   useEffect(() => {
@@ -161,6 +186,9 @@ export function AiProjectCostCalculator() {
     setReindexes(DEFAULTS.reindexes);
     setVectorDb(DEFAULTS.vectorDb);
     setStorage(DEFAULTS.storage);
+    setCaching(DEFAULTS.caching);
+    setHosting(DEFAULTS.hosting);
+    setOther(DEFAULTS.other);
   }
 
   return (
@@ -203,7 +231,7 @@ export function AiProjectCostCalculator() {
         )}
 
         <section className="space-y-5">
-          <h3 className="text-sm font-semibold text-foreground">Infrastructure</h3>
+          <h3 className="text-sm font-semibold text-foreground">Model</h3>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <SelectInput
               id="proj-llm-model"
@@ -221,13 +249,26 @@ export function AiProjectCostCalculator() {
                 options={EMBEDDING_MODEL_PRICING.map((m) => ({ value: `${m.provider}:${m.model}`, label: `${m.providerName} — ${m.displayName}` }))}
               />
             )}
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <h3 className="text-sm font-semibold text-foreground">Infrastructure</h3>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {ragEnabled && (
               <>
-                <NumberInput id="proj-vector-db" label="Vector database estimate ($/month)" value={vectorDb} onChange={setVectorDb} min={0} error={fields.vectorDb.error} helpText="Your own estimate from the vector DB provider you plan to use." />
-                <NumberInput id="proj-storage" label="Storage estimate ($/month)" value={storage} onChange={setStorage} min={0} error={fields.storage.error} helpText="Your own estimate for document/object storage." />
+                <NumberInput id="proj-vector-db" label="Vector database ($/month)" value={vectorDb} onChange={setVectorDb} min={0} error={fields.vectorDb.error} />
+                <NumberInput id="proj-storage" label="Storage ($/month)" value={storage} onChange={setStorage} min={0} error={fields.storage.error} />
+                <NumberInput id="proj-caching" label="Caching ($/month)" value={caching} onChange={setCaching} min={0} error={fields.caching.error} />
               </>
             )}
+            <NumberInput id="proj-hosting" label="Application hosting ($/month)" value={hosting} onChange={setHosting} min={0} error={fields.hosting.error} />
+            <NumberInput id="proj-other" label="Other infrastructure ($/month)" value={other} onChange={setOther} min={0} error={fields.other.error} />
           </div>
+          <p className="text-xs text-muted-foreground">
+            Enter your own estimates from the providers you plan to use — infrastructure pricing
+            varies too much by vendor and region to assume a default.
+          </p>
         </section>
 
         {result ? (
@@ -238,12 +279,12 @@ export function AiProjectCostCalculator() {
                 { label: "Monthly input tokens", value: formatNumber(result.monthlyInputTokens) },
                 { label: "Monthly output tokens", value: formatNumber(result.monthlyOutputTokens) },
                 { label: "Embedding volume (tokens)", value: formatNumber(result.embeddingVolumeTokens) },
-                { label: "LLM cost", value: formatCurrency(result.llmCost) },
-                { label: "Embedding cost", value: formatCurrency(result.embeddingCost) },
-                { label: "Infrastructure estimate", value: formatCurrency(result.infrastructureEstimate) },
-                { label: "Total monthly estimate", value: formatCurrency(result.totalMonthlyEstimate), emphasis: true },
-                { label: "Cost / user", value: formatCurrency(result.costPerUser) },
-                { label: "Cost / request", value: formatCurrency(result.costPerRequest) },
+                { label: "LLM cost", value: formatINR(result.llmCost) },
+                { label: "Embedding cost", value: formatINR(result.embeddingCost) },
+                { label: "Infrastructure estimate", value: formatINR(result.infrastructureEstimate) },
+                { label: "Total monthly estimate", value: formatINR(result.totalMonthlyEstimate), emphasis: true },
+                { label: "Cost / user", value: formatINR(result.costPerUser) },
+                { label: "Cost / request", value: formatINR(result.costPerRequest) },
               ]}
             />
             {result.warnings.map((warning) => (
@@ -256,16 +297,18 @@ export function AiProjectCostCalculator() {
 
         <InfoBox tone="warning">
           {PRICING_DISCLAIMER} This is an estimate based on the assumptions above, not a
-          guarantee — verify vector database and storage costs against your provider&apos;s actual
-          pricing.
+          guarantee — verify infrastructure costs against your provider&apos;s actual pricing.
         </InfoBox>
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <CopyButton
-            getText={() => (result ? `Estimated monthly cost: ${formatCurrency(result.totalMonthlyEstimate)}` : "")}
+            getText={() => (result ? `Estimated monthly cost: ${formatINR(result.totalMonthlyEstimate)}` : "")}
             onCopy={() => trackCopyResult("ai-project-cost-calculator")}
           />
           <ResetButton onClick={reset} />
+          <LinkButton href="/planner" variant="secondary" className="ml-auto">
+            Continue in AI Budget Planner →
+          </LinkButton>
         </div>
       </div>
     </Card>

@@ -18,7 +18,7 @@ export function subscribe(listener: Listener): () => void {
 export function setDarkMode(next: boolean): void {
   document.documentElement.classList.toggle("dark", next);
   try {
-    localStorage.setItem("aikit-theme", next ? "dark" : "light");
+    localStorage.setItem("aibudget-theme", next ? "dark" : "light");
   } catch {
     // localStorage can be unavailable (private browsing); theme just
     // won't persist across visits.

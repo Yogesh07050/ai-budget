@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact",
-  description: "Get in touch about AIKit — bugs, pricing corrections, or feature requests.",
+  description: "Get in touch about AI Budget — bugs, pricing corrections, or feature requests.",
   path: "/contact",
 });
 
@@ -24,10 +24,10 @@ export default function ContactPage() {
       <div className="mt-8 rounded-lg border border-border bg-card p-6">
         <p className="text-sm text-muted-foreground">
           Email us at{" "}
-          <a href="mailto:hello@aikit.dev" className="font-medium text-foreground underline underline-offset-2">
-            hello@aikit.dev
+          <a href="mailto:hello@aibudget.in" className="font-medium text-foreground underline underline-offset-2">
+            hello@aibudget.in
           </a>
-          . Since AIKit has no backend or database in this version, contact is handled directly
+          . Since AI Budget has no backend or database in this version, contact is handled directly
           over email rather than a hosted form.
         </p>
       </div>

@@ -4,7 +4,7 @@ import { TOOLS } from "@/lib/tools";
 import { ARTICLES } from "@/content/learn";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = ["/", "/tools", "/learn", "/about", "/contact", "/privacy", "/terms"];
+  const staticPaths = ["/", "/planner", "/tools", "/learn", "/contact", "/privacy", "/terms"];
 
   const toolPaths = TOOLS.map((tool) => `/tools/${tool.slug}`);
   const articlePaths = ARTICLES.map((article) => `/learn/${article.slug}`);

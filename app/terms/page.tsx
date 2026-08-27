@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "Terms",
-  description: "Terms of use for AIKit's free calculators and educational content.",
+  description: "Terms of use for AI Budget's free calculators and educational content.",
   path: "/terms",
 });
 
@@ -18,7 +18,7 @@ export default function TermsPage() {
       <div className="prose-guide mt-8 space-y-5 text-sm leading-relaxed text-foreground">
         <h2>Estimates, not guarantees</h2>
         <p>
-          Calculations on AIKit are estimates for planning purposes only. They are not
+          Calculations on AI Budget are estimates for planning purposes only. They are not
           guarantees of actual cost, performance, or model behavior. Always verify pricing and
           technical limits against the relevant provider&apos;s official documentation before
           making decisions based on these numbers.
@@ -26,12 +26,12 @@ export default function TermsPage() {
 
         <h2>No warranty</h2>
         <p>
-          AIKit is provided &quot;as is,&quot; without warranty of any kind, express or implied.
+          AI Budget is provided &quot;as is,&quot; without warranty of any kind, express or implied.
         </p>
 
         <h2>Use of the site</h2>
         <p>
-          AIKit is free to use. You may use the calculators and guides for personal or
+          AI Budget is free to use. You may use the calculators and guides for personal or
           commercial project planning.
         </p>
       </div>
