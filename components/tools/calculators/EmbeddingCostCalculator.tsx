@@ -11,12 +11,14 @@ import { InfoBox } from "@/components/ui/InfoBox";
 import { validateNumberInput } from "@/lib/validation/number";
 import { calculateEmbeddingCost } from "@/lib/calculations/embedding";
 import { EMBEDDING_MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
-import { formatINR, formatNumber, formatUSD } from "@/lib/utils/format";
+import { formatNumber, formatUSD } from "@/lib/utils/format";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { trackToolCalculation, trackToolView, trackCopyResult } from "@/lib/analytics";
 
 const DEFAULTS = { documents: "1000", avgTokens: "500", reindexes: "1" };
 
 export function EmbeddingCostCalculator() {
+  const { format } = useCurrency();
   const [modelKey, setModelKey] = useState(
     `${EMBEDDING_MODEL_PRICING[0].provider}:${EMBEDDING_MODEL_PRICING[0].model}`
   );
@@ -108,8 +110,8 @@ export function EmbeddingCostCalculator() {
             items={[
               { label: "Total tokens", value: formatNumber(result.totalTokens) },
               { label: "Estimated embeddings", value: formatNumber(result.estimatedEmbeddings) },
-              { label: "Estimated cost", value: formatINR(result.estimatedCost), emphasis: true },
-              { label: "Cost / document", value: formatINR(result.costPerDocument) },
+              { label: "Estimated cost", value: format(result.estimatedCost), emphasis: true },
+              { label: "Cost / document", value: format(result.costPerDocument) },
             ]}
           />
         ) : (
@@ -127,7 +129,7 @@ export function EmbeddingCostCalculator() {
 
         <div className="flex gap-3">
           <CopyButton
-            getText={() => (result ? `Estimated embedding cost: ${formatINR(result.estimatedCost)}` : "")}
+            getText={() => (result ? `Estimated embedding cost: ${format(result.estimatedCost)}` : "")}
             onCopy={() => trackCopyResult("embedding-cost-calculator")}
           />
           <ResetButton onClick={reset} />

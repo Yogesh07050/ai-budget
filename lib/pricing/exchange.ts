@@ -1,15 +1,15 @@
 /**
- * Provider API pricing is denominated in USD by OpenAI, Anthropic, and
- * Google. AI Budget displays computed costs in INR, so we convert at a
- * single, centrally-maintained market rate.
+ * Legacy USD→INR helper.
  *
- * This is a market exchange rate, not a provider-quoted price — it moves
- * daily. Update USD_TO_INR_RATE periodically; do not let it silently go
- * stale for months.
+ * Display currency now lives in `lib/pricing/currency.ts`, which supports
+ * USD (the default, and how providers actually bill), INR, EUR, and GBP.
+ * This module remains so older call sites keep compiling; prefer
+ * `useCurrency()` in client components and `formatUSD` on the server.
  */
-export const USD_TO_INR_RATE = 95.5;
-export const EXCHANGE_RATE_SOURCE = "Market mid-rate (e.g. xe.com, Wise)";
-export const EXCHANGE_RATE_LAST_UPDATED = "2026-08-27";
+import { CURRENCIES, EXCHANGE_RATE_LAST_UPDATED, EXCHANGE_RATE_SOURCE } from "./currency";
+
+export const USD_TO_INR_RATE = CURRENCIES.INR.rateFromUsd;
+export { EXCHANGE_RATE_SOURCE, EXCHANGE_RATE_LAST_UPDATED };
 
 export function usdToInr(usd: number): number {
   return usd * USD_TO_INR_RATE;

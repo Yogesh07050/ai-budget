@@ -8,12 +8,14 @@ import { PlannerNumberField } from "@/components/planner/PlannerNumberField";
 import { InfoBox } from "@/components/ui/InfoBox";
 import { MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
 import { calculateLlmCost } from "@/lib/calculations/llm-cost";
-import { formatUSD, formatINR, formatNumber } from "@/lib/utils/format";
+import { formatUSD, formatNumber } from "@/lib/utils/format";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { trackToolView, trackToolCalculation } from "@/lib/analytics";
 
 const DEFAULTS = { requests: 10000, avgInputTokens: 500, avgOutputTokens: 500 };
 
 export function ModelComparison() {
+  const { format } = useCurrency();
   const [requests, setRequests] = useState(DEFAULTS.requests);
   const [avgInputTokens, setAvgInputTokens] = useState(DEFAULTS.avgInputTokens);
   const [avgOutputTokens, setAvgOutputTokens] = useState(DEFAULTS.avgOutputTokens);
@@ -105,7 +107,7 @@ export function ModelComparison() {
                   {formatNumber(pricing.contextWindowTokens)}
                 </td>
                 <td className="px-4 py-3 tabular-nums font-medium text-foreground">
-                  {formatINR(monthlyCostUsd)}
+                  {format(monthlyCostUsd)}
                   {index === 0 && (
                     <span className="ml-2 rounded-full bg-success px-2 py-0.5 text-[0.65rem] font-medium text-success-foreground">
                       Cheapest

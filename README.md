@@ -15,19 +15,55 @@ Live at [aibudget.in](https://www.aibudget.in).
   RAG → Infrastructure → Budget → Optimization) that produces a monthly cost estimate with a
   low/expected/high range, a cost breakdown, transparent assumptions, and rule-based
   optimization suggestions.
-- **9 standalone calculators** (`/tools`) — Token, LLM Cost, Embedding Cost, RAG Chunk, Context
-  Window, Confusion Matrix, Regression Metrics, AI Project Cost, and Model Comparison. All share
-  the same calculation engine as the planner (`lib/calculations/`, `lib/planner/`) — no formula
-  is implemented twice.
-- **10 educational guides** (`/learn`) explaining the math and product concepts behind every
-  calculator.
-- **Real, sourced pricing** — every model's rate is checked against the provider's own pricing
-  page (`source` field on each entry), never fabricated. See "Updating model pricing" below.
-- **INR-first display** — provider pricing is in USD (how OpenAI/Anthropic/Google actually bill);
-  computed costs are converted to and shown in ₹ via a single exchange-rate constant.
+- **22 standalone calculators** (`/tools`) across five categories — Cost & Budget, Tokens &
+  Models, RAG & Embeddings, Infrastructure, and ML Metrics. All share the same calculation
+  engine as the planner (`lib/calculations/`, `lib/planner/`) — no formula is implemented twice.
+- **Real tokenization** (`/tools/tokenizer-playground`) — actual BPE tokenizers
+  (`o200k_base`, `cl100k_base`) run in the browser via `gpt-tokenizer`, lazily loaded so no
+  vocabulary ships in the initial bundle. Claude/Gemini/Llama are clearly labelled as calibrated
+  estimates, since those tokenizers aren't publicly available client-side.
+- **Multi-currency display** — USD by default (how providers actually bill), with INR, EUR, and
+  GBP available from the header. Preference persists per visitor; conversion happens at the last
+  moment from a single rate table in `lib/pricing/currency.ts`.
+- **Shareable results** — every calculator serialises its state to readable query parameters, so
+  a calculation is a URL you can paste into Slack or a PR (`lib/share.ts`).
+- **Programmatic SEO pages** — a landing page per model (`/models/[slug]`) and a comparison page
+  per model pair (`/compare/a-vs-b`), generated from the pricing database.
+- **Reference sections** — `/pricing` (sortable database of every model), `/templates`
+  (pre-filled scenarios), `/glossary`, `/changelog`, `/about`.
+- **Public pricing API** (`/api/pricing`) — statically generated, CORS-open JSON of every rate,
+  consumed by the CLI and MCP server below.
+- **10 educational guides** (`/learn`) explaining the math and product concepts.
+- **Sourced pricing with a verification state** — every rate carries a `source` URL and
+  `lastUpdated` date, plus a `verified` flag. Unverified rates are badged everywhere they appear
+  and excluded from "cheapest model" rankings and planner recommendations. See "Updating model
+  pricing" below.
 - All calculators run entirely client-side — no backend, no data collection.
 - SEO: per-page metadata, sitemap, robots.txt, JSON-LD structured data, short-URL redirects for
   high-intent search terms (see `next.config.ts`).
+
+## Beyond the website
+
+- **MCP server** (`scripts/mcp-server.mjs`) — exposes the pricing database and cost calculators
+  as MCP tools so an agent in Claude Code, Claude Desktop, or Cursor can answer "what would this
+  cost on Sonnet?" without leaving the editor. Dependency-free; speaks JSON-RPC over stdio.
+
+  ```bash
+  claude mcp add ai-budget -- node /path/to/scripts/mcp-server.mjs
+  ```
+
+- **CLI** (`scripts/cli.mjs`) — cost estimates from a terminal or a CI job. Exits non-zero when
+  `--max-monthly` is exceeded, so it can gate a build against a cost regression.
+
+  ```bash
+  node scripts/cli.mjs models
+  node scripts/cli.mjs cost --model gpt-4o-mini --in 1000 --out 500 --requests 100000
+  node scripts/cli.mjs compare --in 2000 --out 500 --requests 200000
+  node scripts/cli.mjs agent --model claude-sonnet-5 --system 2000 --steps 12 --runs 5000
+  ```
+
+  Both read `/api/pricing`, so there is exactly one source of truth. Point them at a local build
+  with `AIBUDGET_PRICING_URL=http://localhost:3000/api/pricing`.
 
 ## Architecture
 
@@ -50,14 +86,26 @@ lib/
                           (wraps lib/calculations for the low/expected/high budget), 
                           recommendations.ts (rule-based optimization), types.ts
   pricing/                Single source of truth for pricing: models.ts (LLM + embedding rates,
-                          each with a source URL and lastUpdated date), providers.ts, exchange.ts
-                          (USD→INR rate)
+                          each with a source URL, lastUpdated date, and verified flag),
+                          infrastructure.ts (vector DBs, GPUs, audio, image, rerank),
+                          currency.ts (display currencies + conversion), providers.ts
   seo/                    Metadata builder, structured data generators, site config
   validation/             Input validation (numbers, CSV parsing)
-  utils/                  Formatting (INR/USD currency, compact numbers), className helper
+  utils/                  Formatting (currency, compact numbers, bytes, duration), cn helper
+  tokenizer.ts            Real BPE tokenization — lazy-loaded encodings, schema token counting
+  share.ts                Encode/decode calculator state as readable query parameters
   tools.ts                Tool registry (metadata, category lookups)
   analytics.ts            Privacy-conscious analytics stub (disabled by default)
+components/
+  ui/charts/              Dependency-free SVG charts (breakdown, rank bars, line) using a
+                          CVD-validated categorical palette defined in app/globals.css
+  providers/              CurrencyProvider — display-currency context
+  pricing/                Pricing table and the embedded per-model / comparison cost panels
 content/learn/            Article registry (metadata only — article bodies live in app/learn/*)
+content/glossary.ts       Glossary terms
+content/templates.ts      Pre-filled cost scenarios
+content/changelog.ts      Product and pricing changelog
+scripts/                  mcp-server.mjs, cli.mjs (see "Beyond the website")
 tests/                    Vitest unit tests for lib/calculations and lib/planner
 ```
 
@@ -106,24 +154,42 @@ variables. Leaving it unset or blank falls back to the production domain baked i
 
 ## Updating model pricing
 
-All LLM and embedding pricing lives in `lib/pricing/models.ts` — never scatter pricing numbers
-into components. Each entry carries `source` (the provider's official pricing page) and
-`lastUpdated`. To update:
+All LLM and embedding pricing lives in `lib/pricing/models.ts`; vector DB, GPU, audio, image, and
+rerank pricing lives in `lib/pricing/infrastructure.ts`. Never scatter pricing numbers into
+components. Each entry carries `source` (the provider's official pricing page), `lastUpdated`,
+and `verified`. To update:
 
 1. Check the model's rate against `source`.
 2. Update `inputPricePerMillionTokens` / `outputPricePerMillionTokens` (or
    `pricePerMillionTokens` for embeddings) and bump `lastUpdated`.
-3. If a number can't be verified against an official source, don't guess — leave the previous
+3. Set `verified: true` **only** if you actually opened `source` and read the number off the
+   page. Otherwise leave it `false`.
+4. If a number can't be verified against an official source, don't guess — leave the previous
    verified value and flag it for review rather than fabricating a new one.
+5. Add a `pricing` entry to `content/changelog.ts` so the change is visible to visitors.
 
-Pricing is always displayed alongside the `PRICING_DISCLAIMER` constant from the same file, so
-there's no need to add a disclaimer per page.
+### The `verified` flag
 
-### Updating the USD→INR exchange rate
+This is the honesty mechanism, and it is load-bearing:
 
-`lib/pricing/exchange.ts` holds `USD_TO_INR_RATE` — a market rate, not a provider price, so it
-should be refreshed periodically (it will drift faster than model pricing). Update the constant,
-`EXCHANGE_RATE_SOURCE`, and `EXCHANGE_RATE_LAST_UPDATED`.
+- `verified: true` — read off the provider's own page on `lastUpdated`. Safe to quote.
+- `verified: false` — from public documentation but not re-checked. Rendered with an
+  "unverified" badge everywhere it appears, and **excluded** from `cheapestModels()` and from
+  the planner's `compare-cheaper-model` recommendation, so a community-reported number can never
+  become a headline claim or drive a switch recommendation.
+
+Pricing is always displayed alongside `PRICING_DISCLAIMER` (or `UNVERIFIED_DISCLAIMER`) from the
+same file, so there's no need to add a disclaimer per page.
+
+Note that `cachedInputPricePerMillionTokens` and `batchDiscount` on verified entries are derived
+from each provider's documented multipliers (`CACHE_READ_MULTIPLIER`), not transcribed per model.
+
+### Updating exchange rates
+
+`lib/pricing/currency.ts` holds the display currencies and their `rateFromUsd` values. These are
+market mid-rates, not provider prices, so they drift faster than model pricing — refresh them
+periodically along with `EXCHANGE_RATE_LAST_UPDATED`. USD is the base unit throughout the
+calculation engine; conversion happens only at display time.
 
 ## Adding a new calculator
 
@@ -132,8 +198,11 @@ should be refreshed periodically (it will drift faster than model pricing). Upda
    divide-by-zero, empty input).
 3. Add a `ToolMeta` entry to `lib/tools.ts`.
 4. Build a client calculator component in `components/tools/calculators/<Name>Calculator.tsx`
-   using the existing `NumberInput` / `SelectInput` / `ResultGrid` / `InfoBox` primitives. Use
-   `formatINR` for computed costs and `formatUSD` only for showing a provider's raw quoted rate.
+   using the existing `NumberInput` / `SelectInput` / `SliderInput` / `ResultGrid` / `InfoBox`
+   primitives, plus the charts in `components/ui/charts/` where a number needs context. Format
+   computed costs with `useCurrency().format` so they follow the visitor's display currency;
+   `formatUSD` is only for quoting a provider's own raw rate. Add a `ShareButton` with
+   `decodeShareState` / `syncUrl` so the result is a URL.
 5. Add `app/tools/<slug>/page.tsx` following the pattern in the existing tool pages: metadata via
    `buildMetadata`, `ToolPageHeader`, the calculator, an explanation section with a
    `FormulaBlock`, `FAQSection`, and `ToolPageAside` (related tools/guides + a Planner link).

@@ -1,12 +1,13 @@
 import type { PlannerRecommendation } from "@/lib/planner/types";
 import { InfoBox } from "@/components/ui/InfoBox";
-import { formatINR } from "@/lib/utils/format";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 
 interface OptimizationStepProps {
   recommendations: PlannerRecommendation[];
 }
 
 export function OptimizationStep({ recommendations }: OptimizationStepProps) {
+  const { format } = useCurrency();
   return (
     <div className="space-y-6">
       <div>
@@ -35,7 +36,7 @@ export function OptimizationStep({ recommendations }: OptimizationStepProps) {
                     Current
                   </div>
                   <div className="mt-1 text-sm font-semibold tabular-nums text-foreground">
-                    {formatINR(rec.currentEstimateUsd, { maximumFractionDigits: 0 })}
+                    {format(rec.currentEstimateUsd, { maximumFractionDigits: 0 })}
                   </div>
                 </div>
                 <div>
@@ -43,7 +44,7 @@ export function OptimizationStep({ recommendations }: OptimizationStepProps) {
                     Potential estimated saving
                   </div>
                   <div className="mt-1 text-sm font-semibold tabular-nums text-success-foreground">
-                    −{formatINR(rec.potentialSavingUsd, { maximumFractionDigits: 0 })}
+                    −{format(rec.potentialSavingUsd, { maximumFractionDigits: 0 })}
                   </div>
                 </div>
                 <div>
@@ -51,7 +52,7 @@ export function OptimizationStep({ recommendations }: OptimizationStepProps) {
                     Optimized estimate
                   </div>
                   <div className="mt-1 text-sm font-semibold tabular-nums text-foreground">
-                    {formatINR(rec.optimizedEstimateUsd, { maximumFractionDigits: 0 })}
+                    {format(rec.optimizedEstimateUsd, { maximumFractionDigits: 0 })}
                   </div>
                 </div>
               </div>

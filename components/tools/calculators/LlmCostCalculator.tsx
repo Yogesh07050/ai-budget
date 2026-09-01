@@ -11,12 +11,14 @@ import { InfoBox } from "@/components/ui/InfoBox";
 import { validateNumberInput } from "@/lib/validation/number";
 import { calculateLlmCost } from "@/lib/calculations/llm-cost";
 import { MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
-import { formatINR, formatNumber, formatUSD } from "@/lib/utils/format";
+import { formatNumber, formatUSD } from "@/lib/utils/format";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { trackToolCalculation, trackToolView, trackCopyResult } from "@/lib/analytics";
 
 const DEFAULTS = { inputTokens: "500", outputTokens: "500", requests: "1000" };
 
 export function LlmCostCalculator() {
+  const { format } = useCurrency();
   const [modelKey, setModelKey] = useState(`${MODEL_PRICING[0].provider}:${MODEL_PRICING[0].model}`);
   const [inputTokens, setInputTokens] = useState(DEFAULTS.inputTokens);
   const [outputTokens, setOutputTokens] = useState(DEFAULTS.outputTokens);
@@ -101,12 +103,12 @@ export function LlmCostCalculator() {
         {result ? (
           <ResultGrid
             items={[
-              { label: "Input cost", value: formatINR(result.inputCost) },
-              { label: "Output cost", value: formatINR(result.outputCost) },
-              { label: "Total cost", value: formatINR(result.totalCost), emphasis: true },
-              { label: "Cost / request", value: formatINR(result.costPerRequest) },
-              { label: "Cost / 1K requests", value: formatINR(result.costPer1KRequests) },
-              { label: "Cost / 1M requests", value: formatINR(result.costPer1MRequests) },
+              { label: "Input cost", value: format(result.inputCost) },
+              { label: "Output cost", value: format(result.outputCost) },
+              { label: "Total cost", value: format(result.totalCost), emphasis: true },
+              { label: "Cost / request", value: format(result.costPerRequest) },
+              { label: "Cost / 1K requests", value: format(result.costPer1KRequests) },
+              { label: "Cost / 1M requests", value: format(result.costPer1MRequests) },
             ]}
           />
         ) : (
@@ -126,7 +128,7 @@ export function LlmCostCalculator() {
 
         <div className="flex gap-3">
           <CopyButton
-            getText={() => (result ? `Total estimated cost: ${formatINR(result.totalCost)}` : "")}
+            getText={() => (result ? `Total estimated cost: ${format(result.totalCost)}` : "")}
             onCopy={() => trackCopyResult("llm-cost-calculator")}
           />
           <ResetButton onClick={reset} />

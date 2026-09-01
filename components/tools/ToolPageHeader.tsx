@@ -1,11 +1,12 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Badge } from "@/components/ui/Badge";
 import { CATEGORY_STYLES } from "@/lib/category-colors";
+import type { ToolCategoryId } from "@/lib/types";
 
 interface ToolPageHeaderProps {
   name: string;
   description: string;
-  category: "llm" | "rag" | "ml";
+  category: ToolCategoryId;
 }
 
 export function ToolPageHeader({ name, description, category }: ToolPageHeaderProps) {

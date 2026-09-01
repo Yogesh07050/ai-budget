@@ -1,0 +1,45 @@
+export interface ChangelogEntry {
+  date: string;
+  title: string;
+  description: string;
+  kind: "feature" | "pricing" | "fix";
+}
+
+/**
+ * Product and pricing changelog.
+ *
+ * A dead-looking tool doesn't get bookmarked. This page is also where model
+ * price changes are recorded — when a rate in `lib/pricing/models.ts` moves,
+ * add an entry here so visitors can see the history rather than only the
+ * current number.
+ */
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-09-01",
+    kind: "feature",
+    title: "13 new calculators, real tokenization, and multi-currency",
+    description:
+      "Added the Tokenizer Playground (real BPE tokenization in the browser, replacing the old characters ÷ 4 estimate), GPU VRAM, Self-Hosting vs API, Vector Database, Agent Cost, Image Token, Tool Schema, Prompt Caching & Batch, Model Router, Budget → Capability, Rate Limit & Latency, Speech/Audio, and Image Generation calculators. Every cost now displays in USD, INR, EUR, or GBP via the header switcher, and every calculator produces a shareable link.",
+  },
+  {
+    date: "2026-09-01",
+    kind: "pricing",
+    title: "Pricing database expanded to 29 models",
+    description:
+      "Added DeepSeek, Mistral, Groq, Together, xAI, Cohere, Amazon Bedrock, and Alibaba alongside the existing OpenAI, Anthropic, and Google entries. Cached-input and batch pricing are now recorded per model. New entries are marked unverified until checked against the provider's own pricing page.",
+  },
+  {
+    date: "2026-08-27",
+    kind: "feature",
+    title: "Guided budget planner and model comparison",
+    description:
+      "Introduced the multi-step AI Budget Planner with a low/expected/high range, transparent assumptions, and rule-based optimization suggestions, plus a side-by-side model comparison tool.",
+  },
+  {
+    date: "2026-08-27",
+    kind: "pricing",
+    title: "Real, sourced provider pricing",
+    description:
+      "Replaced placeholder rates with pricing verified against OpenAI, Anthropic, and Google's own pricing pages, each carrying a source URL and verification date.",
+  },
+];

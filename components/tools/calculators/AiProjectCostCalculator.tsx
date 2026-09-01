@@ -12,7 +12,8 @@ import { InfoBox, WarningBox } from "@/components/ui/InfoBox";
 import { validateNumberInput } from "@/lib/validation/number";
 import { calculateProjectCost, type AppType } from "@/lib/calculations/project-cost";
 import { MODEL_PRICING, EMBEDDING_MODEL_PRICING, PRICING_DISCLAIMER } from "@/lib/pricing/models";
-import { formatINR, formatNumber } from "@/lib/utils/format";
+import { formatNumber } from "@/lib/utils/format";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { trackToolCalculation, trackToolView, trackCopyResult } from "@/lib/analytics";
 
 const APP_TYPES: { value: AppType; label: string }[] = [
@@ -47,6 +48,7 @@ const DEFAULTS = {
 };
 
 export function AiProjectCostCalculator() {
+  const { format } = useCurrency();
   const [appType, setAppType] = useState<AppType>("rag-chatbot");
   const [monthlyUsers, setMonthlyUsers] = useState(DEFAULTS.monthlyUsers);
   const [requestsPerUser, setRequestsPerUser] = useState(DEFAULTS.requestsPerUser);
@@ -279,12 +281,12 @@ export function AiProjectCostCalculator() {
                 { label: "Monthly input tokens", value: formatNumber(result.monthlyInputTokens) },
                 { label: "Monthly output tokens", value: formatNumber(result.monthlyOutputTokens) },
                 { label: "Embedding volume (tokens)", value: formatNumber(result.embeddingVolumeTokens) },
-                { label: "LLM cost", value: formatINR(result.llmCost) },
-                { label: "Embedding cost", value: formatINR(result.embeddingCost) },
-                { label: "Infrastructure estimate", value: formatINR(result.infrastructureEstimate) },
-                { label: "Total monthly estimate", value: formatINR(result.totalMonthlyEstimate), emphasis: true },
-                { label: "Cost / user", value: formatINR(result.costPerUser) },
-                { label: "Cost / request", value: formatINR(result.costPerRequest) },
+                { label: "LLM cost", value: format(result.llmCost) },
+                { label: "Embedding cost", value: format(result.embeddingCost) },
+                { label: "Infrastructure estimate", value: format(result.infrastructureEstimate) },
+                { label: "Total monthly estimate", value: format(result.totalMonthlyEstimate), emphasis: true },
+                { label: "Cost / user", value: format(result.costPerUser) },
+                { label: "Cost / request", value: format(result.costPerRequest) },
               ]}
             />
             {result.warnings.map((warning) => (
@@ -302,7 +304,7 @@ export function AiProjectCostCalculator() {
 
         <div className="flex flex-wrap gap-3">
           <CopyButton
-            getText={() => (result ? `Estimated monthly cost: ${formatINR(result.totalMonthlyEstimate)}` : "")}
+            getText={() => (result ? `Estimated monthly cost: ${format(result.totalMonthlyEstimate)}` : "")}
             onCopy={() => trackCopyResult("ai-project-cost-calculator")}
           />
           <ResetButton onClick={reset} />

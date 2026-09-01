@@ -4,13 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { Container } from "./Container";
 import { ThemeToggle } from "./ThemeToggle";
+import { CurrencyToggle } from "./CurrencyToggle";
+import { Logo } from "./Logo";
 import { LinkButton } from "@/components/ui/Button";
 
 const NAV_LINKS = [
   { href: "/planner", label: "Plan" },
   { href: "/tools", label: "Tools" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/learn", label: "Learn" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function Navbar() {
@@ -19,8 +21,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight text-foreground">
-          AI Budget
+        <Link href="/" aria-label="AI Budget home">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
@@ -35,7 +37,8 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
+          <CurrencyToggle />
           <ThemeToggle />
           <LinkButton href="/planner" className="px-3 py-1.5 text-sm">
             Start Planning
@@ -43,6 +46,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
+          <CurrencyToggle />
           <ThemeToggle />
           <button
             type="button"

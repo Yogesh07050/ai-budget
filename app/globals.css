@@ -24,6 +24,23 @@
   --color-info: #eff6ff;
   --color-info-border: #bfdbfe;
   --color-info-foreground: #1d4ed8;
+
+  /*
+   * Categorical chart series. Validated with the data-viz palette checker
+   * against the light surface: lightness band, chroma floor, adjacent-pair
+   * CVD separation (worst ΔE 9.1) and normal-vision separation (worst ΔE
+   * 19.6) all pass. Three slots fall below 3:1 contrast on light, so every
+   * chart using these MUST carry visible direct labels or a table view —
+   * never color alone. Slot order is the CVD-safety mechanism: assign in
+   * order, never cycle, never re-order.
+   */
+  --color-series-1: #2a78d6;
+  --color-series-2: #eb6834;
+  --color-series-3: #1baf7a;
+  --color-series-4: #eda100;
+  --color-series-5: #e87ba4;
+  --color-series-6: #008300;
+  --color-chart-grid: #e5e5e5;
 }
 
 .dark {
@@ -48,6 +65,19 @@
   --color-info: #0a1220;
   --color-info-border: #17335c;
   --color-info-foreground: #60a5fa;
+
+  /*
+   * The same six hues re-stepped for the dark surface — a selected dark
+   * palette, not an automatic flip. Validated against #0a0a0a-class
+   * surfaces: all six clear the dark lightness band and 3:1 contrast.
+   */
+  --color-series-1: #3987e5;
+  --color-series-2: #d95926;
+  --color-series-3: #199e70;
+  --color-series-4: #c98500;
+  --color-series-5: #d55181;
+  --color-series-6: #008300;
+  --color-chart-grid: #2a2a2a;
 }
 
 @theme inline {
@@ -72,6 +102,13 @@
   --color-info: var(--color-info);
   --color-info-border: var(--color-info-border);
   --color-info-foreground: var(--color-info-foreground);
+  --color-series-1: var(--color-series-1);
+  --color-series-2: var(--color-series-2);
+  --color-series-3: var(--color-series-3);
+  --color-series-4: var(--color-series-4);
+  --color-series-5: var(--color-series-5);
+  --color-series-6: var(--color-series-6);
+  --color-chart-grid: var(--color-chart-grid);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

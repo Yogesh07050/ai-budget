@@ -4,7 +4,8 @@ import { useMemo } from "react";
 import type { PlannerState, PlannerBudgetResult } from "@/lib/planner/types";
 import { InfoBox, WarningBox } from "@/components/ui/InfoBox";
 import { MODEL_PRICING, findModelPricing } from "@/lib/pricing/models";
-import { formatINR, formatNumber, formatUSD } from "@/lib/utils/format";
+import { formatNumber, formatUSD } from "@/lib/utils/format";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 
 interface BudgetStepProps {
   state: PlannerState;
@@ -22,6 +23,7 @@ const CATEGORY_COLORS = [
 ];
 
 export function BudgetStep({ state, result, onEditStep }: BudgetStepProps) {
+  const { format } = useCurrency();
   const breakdown = useMemo(() => {
     const items = [
       { label: "LLM", amountUsd: result.llmCostUsd },
@@ -53,11 +55,11 @@ export function BudgetStep({ state, result, onEditStep }: BudgetStepProps) {
           Estimated monthly cost
         </div>
         <div className="mt-1 text-4xl font-bold tabular-nums text-foreground">
-          {formatINR(result.totalExpectedUsd, { maximumFractionDigits: 0 })}
+          {format(result.totalExpectedUsd, { maximumFractionDigits: 0 })}
         </div>
         <div className="mt-1 text-sm text-muted-foreground">
-          Likely range: {formatINR(result.totalLowUsd, { maximumFractionDigits: 0 })} –{" "}
-          {formatINR(result.totalHighUsd, { maximumFractionDigits: 0 })} / month
+          Likely range: {format(result.totalLowUsd, { maximumFractionDigits: 0 })} –{" "}
+          {format(result.totalHighUsd, { maximumFractionDigits: 0 })} / month
         </div>
       </div>
 
@@ -74,7 +76,7 @@ export function BudgetStep({ state, result, onEditStep }: BudgetStepProps) {
                 />
               </div>
               <span className="w-28 shrink-0 text-right text-xs tabular-nums text-foreground">
-                {formatINR(item.amountUsd, { maximumFractionDigits: 0 })}
+                {format(item.amountUsd, { maximumFractionDigits: 0 })}
               </span>
             </div>
           ))}
@@ -83,10 +85,10 @@ export function BudgetStep({ state, result, onEditStep }: BudgetStepProps) {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
-          { label: "Cost / user", value: formatINR(result.costPerUserUsd) },
-          { label: "Cost / request", value: formatINR(result.costPerRequestUsd) },
-          { label: "Cost / 1K requests", value: formatINR(result.costPer1KRequestsUsd) },
-          { label: "Cost / 1M tokens", value: formatINR(result.costPer1MTokensUsd) },
+          { label: "Cost / user", value: format(result.costPerUserUsd) },
+          { label: "Cost / request", value: format(result.costPerRequestUsd) },
+          { label: "Cost / 1K requests", value: format(result.costPer1KRequestsUsd) },
+          { label: "Cost / 1M tokens", value: format(result.costPer1MTokensUsd) },
           { label: "Monthly requests", value: formatNumber(result.monthlyRequests) },
           { label: "Monthly tokens", value: formatNumber(result.monthlyInputTokens + result.monthlyOutputTokens) },
         ].map((stat) => (
@@ -114,7 +116,7 @@ export function BudgetStep({ state, result, onEditStep }: BudgetStepProps) {
             ...(state.ragEnabled
               ? [{ label: "RAG", value: `${formatNumber(state.rag.documents)} docs, ${formatNumber(state.rag.chunkSize)}-token chunks, ${state.rag.retrievedChunksPerQuery} retrieved/query`, step: "rag" }]
               : []),
-            { label: "Infrastructure", value: formatINR(result.infrastructureCostUsd), step: "infrastructure" },
+            { label: "Infrastructure", value: format(result.infrastructureCostUsd), step: "infrastructure" },
             { label: "Pricing verified", value: pricing.lastUpdated, step: "model" },
           ].map((row) => (
             <div key={row.label} className="flex items-center justify-between gap-4 p-3">

@@ -51,7 +51,11 @@ export function generatePlannerRecommendations(
   }
 
   // 2. A cheaper model exists for this workload.
-  const cheapestModel = [...MODEL_PRICING].sort(
+  //
+  // Only source-verified rates may drive a recommendation. Suggesting someone
+  // switch models on the strength of a price we haven't confirmed against the
+  // provider's own page would put an unverified number behind a real decision.
+  const cheapestModel = MODEL_PRICING.filter((m) => m.verified).sort(
     (a, b) =>
       a.inputPricePerMillionTokens + a.outputPricePerMillionTokens -
       (b.inputPricePerMillionTokens + b.outputPricePerMillionTokens)
