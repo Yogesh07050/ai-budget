@@ -252,7 +252,7 @@ export function RateLimitCalculator() {
         ))}
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="rate-limit-calculator" />
         </div>
       </div>
     </Card>

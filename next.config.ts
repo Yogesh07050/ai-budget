@@ -6,19 +6,50 @@ import type { NextConfig } from "next";
 // hydration payload and this app's theme-init script are inline, and a few
 // components set inline `style` (progress bars) — there is no nonce-based
 // middleware in front of this fully statically-generated app.
+/**
+ * Analytics is opt-in and self-configurable, so the CSP has to widen by
+ * exactly the configured host — and by nothing when analytics is off. The
+ * default deployment keeps the original locked-down policy.
+ */
+function analyticsHost(): string {
+  const provider = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER;
+  if (!provider) return "";
+
+  const explicit = process.env.NEXT_PUBLIC_ANALYTICS_SCRIPT_URL;
+  if (explicit) {
+    try {
+      return new URL(explicit).origin;
+    } catch {
+      return "";
+    }
+  }
+
+  return provider === "plausible" ? "https://plausible.io" : "";
+}
+
+const ANALYTICS_HOST = analyticsHost();
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${ANALYTICS_HOST ? ` ${ANALYTICS_HOST}` : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  `connect-src 'self'${ANALYTICS_HOST ? ` ${ANALYTICS_HOST}` : ""}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
+  // The embeddable widget is framed by third parties on purpose; every other
+  // route stays un-framable. The per-route override lives in headers() below.
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
+
+/** Same policy, but embeddable — used only for /embed/*. */
+const EMBED_CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace(
+  "frame-ancestors 'none'",
+  "frame-ancestors *"
+);
 
 const SECURITY_HEADERS = [
   { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
@@ -37,7 +68,24 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      // Every matching rule contributes its headers, so the default rule has
+      // to exclude /embed rather than being overridden by a later one — an
+      // `X-Frame-Options: DENY` from here would block the widget in every
+      // browser regardless of what the embed rule says.
+      { source: "/((?!embed/).*)", headers: SECURITY_HEADERS },
+      // The embed route is meant to be iframed by other people's sites, so it
+      // keeps every security header except the two that forbid framing.
+      {
+        source: "/embed/:path*",
+        headers: [
+          ...SECURITY_HEADERS.filter(
+            (h) => h.key !== "X-Frame-Options" && h.key !== "Content-Security-Policy"
+          ),
+          { key: "Content-Security-Policy", value: EMBED_CONTENT_SECURITY_POLICY },
+        ],
+      },
+    ];
   },
 
   // Short, high-intent SEO URLs redirect to their canonical /tools page rather

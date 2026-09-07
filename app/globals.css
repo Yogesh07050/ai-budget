@@ -173,3 +173,61 @@ body {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/*
+ * Print / save-as-PDF.
+ *
+ * A cost estimate often needs to reach someone who will never open the site —
+ * a manager, a finance review, a proposal. Printing should produce the numbers
+ * on white paper rather than a screenshot of a web app: chrome and controls
+ * are dropped, colour is flattened, and links reveal their destinations.
+ */
+@media print {
+  header,
+  footer,
+  nav,
+  button,
+  input[type="range"],
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  :root,
+  .dark {
+    --color-background: #ffffff;
+    --color-card: #ffffff;
+    --color-foreground: #000000;
+    --color-muted: #ffffff;
+    --color-muted-foreground: #333333;
+    --color-border: #cccccc;
+    --color-accent: #000000;
+    --color-accent-foreground: #ffffff;
+    --color-accent-soft: #ffffff;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+
+  /* Keep a result card or table from splitting across a page break. */
+  table,
+  figure,
+  .rounded-lg,
+  .rounded-md {
+    break-inside: avoid;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #555;
+  }
+
+  /* A select still needs to show its chosen value on paper. */
+  select {
+    appearance: none;
+    border: 1px solid #ccc;
+  }
+}

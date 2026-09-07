@@ -178,7 +178,7 @@ export function AudioCostCalculator() {
         <InfoBox tone="info">{INFRA_PRICING_DISCLAIMER}</InfoBox>
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="audio-cost-calculator" />
         </div>
       </div>
     </Card>

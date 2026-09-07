@@ -26,13 +26,29 @@ Live at [aibudget.in](https://www.aibudget.in).
   GBP available from the header. Preference persists per visitor; conversion happens at the last
   moment from a single rate table in `lib/pricing/currency.ts`.
 - **Shareable results** — every calculator serialises its state to readable query parameters, so
-  a calculation is a URL you can paste into Slack or a PR (`lib/share.ts`).
+  a calculation is a URL you can paste into Slack or a PR (`lib/share.ts`). Shared links carry a
+  generated Open Graph card showing the headline number (`app/og/route.tsx`).
+- **Invoice analyzer** (`/tools/invoice-analyzer`) — paste a provider usage export and get spend
+  by model, a daily trend, cost per request, and quantified savings. Parsing is client-side; a
+  billing export never leaves the browser.
+- **Export** — results copy out as a Markdown table or CSV, and print cleanly to PDF.
 - **Programmatic SEO pages** — a landing page per model (`/models/[slug]`) and a comparison page
   per model pair (`/compare/a-vs-b`), generated from the pricing database.
-- **Reference sections** — `/pricing` (sortable database of every model), `/templates`
-  (pre-filled scenarios), `/glossary`, `/changelog`, `/about`.
+- **Reference sections** — `/pricing` (sortable database of every model), `/providers/[slug]`
+  (one page per provider), `/templates` (pre-filled scenarios), `/glossary`, `/search`,
+  `/changelog`, `/about`.
 - **Public pricing API** (`/api/pricing`) — statically generated, CORS-open JSON of every rate,
   consumed by the CLI and MCP server below.
+- **Machine-readable surfaces** — `/llms.txt` and `/llms-full.txt` give AI assistants a plain-text
+  index and the full pricing corpus, so answers about model pricing can cite this site.
+- **Embeddable widgets** (`/widgets`) — an iframe drops a working calculator into someone else's
+  blog or docs. `/embed/*` is the only route that permits framing; see `headers()` in
+  `next.config.ts`.
+- **Price-change RSS** (`/feed.xml`) — the one mechanism that brings a visitor back, given there
+  are no accounts and no email list.
+- **Analytics** — off by default. Set `NEXT_PUBLIC_ANALYTICS_PROVIDER` to `plausible` or `umami`
+  to enable; both are cookieless, and the CSP widens by exactly the configured host. Only
+  anonymous event names and slugs are ever sent — never user input, costs, or share URLs.
 - **10 educational guides** (`/learn`) explaining the math and product concepts.
 - **Sourced pricing with a verification state** — every rate carries a `source` URL and
   `lastUpdated` date, plus a `verified` flag. Unverified rates are badged everywhere they appear
@@ -64,6 +80,19 @@ Live at [aibudget.in](https://www.aibudget.in).
 
   Both read `/api/pricing`, so there is exactly one source of truth. Point them at a local build
   with `AIBUDGET_PRICING_URL=http://localhost:3000/api/pricing`.
+
+- **Cost regression CI** (`.github/workflows/ai-cost-check.yml`) — fails a PR when a projected
+  monthly spend exceeds its budget, using the CLI's non-zero exit. Copy it into your own repo and
+  point the steps at your numbers; no install or API key needed.
+
+- **Pricing freshness auditor** (`scripts/check-pricing-freshness.mjs`) — reports which rates are
+  stale or unverified and whether every source URL still resolves. It deliberately does not
+  rewrite prices: scraping a pricing page and trusting the result is how wrong numbers get
+  published. Run it on a schedule and have it open an issue.
+
+  ```bash
+  node scripts/check-pricing-freshness.mjs --max-age-days 30 --check-urls
+  ```
 
 ## Architecture
 

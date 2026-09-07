@@ -6,6 +6,7 @@ import { InfoBox, WarningBox } from "@/components/ui/InfoBox";
 import { MODEL_PRICING, findModelPricing } from "@/lib/pricing/models";
 import { formatNumber, formatUSD } from "@/lib/utils/format";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { ExportButtons } from "@/components/ui/ExportButtons";
 
 interface BudgetStepProps {
   state: PlannerState;
@@ -140,6 +141,22 @@ export function BudgetStep({ state, result, onEditStep }: BudgetStepProps) {
         This is an estimate based on your assumptions, not a guarantee. Actual cost may vary —
         verify current provider pricing before deployment.
       </InfoBox>
+
+      {/* A budget usually has to travel to someone who won't open the site —
+          a PR, a doc, a finance review. Markdown is the format that gets there. */}
+      <ExportButtons
+        tool="planner"
+        filename="ai-budget-estimate"
+        summary={`Estimated monthly cost: ${format(result.totalExpectedUsd, { maximumFractionDigits: 0 })} (range ${format(result.totalLowUsd, { maximumFractionDigits: 0 })}–${format(result.totalHighUsd, { maximumFractionDigits: 0 })})`}
+        rows={[
+          { Component: "LLM", "Monthly cost": format(result.llmCostUsd) },
+          { Component: "Embeddings", "Monthly cost": format(result.embeddingCostUsd) },
+          { Component: "Infrastructure", "Monthly cost": format(result.infrastructureCostUsd) },
+          { Component: "Total (expected)", "Monthly cost": format(result.totalExpectedUsd) },
+          { Component: "Cost per user", "Monthly cost": format(result.costPerUserUsd) },
+          { Component: "Cost per request", "Monthly cost": format(result.costPerRequestUsd) },
+        ]}
+      />
     </div>
   );
 }

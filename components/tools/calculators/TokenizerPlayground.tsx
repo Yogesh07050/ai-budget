@@ -186,7 +186,25 @@ export function TokenizerPlayground() {
               {showTokens && (
                 <div className="max-h-64 overflow-auto rounded-md border border-border bg-muted p-3 font-mono text-sm leading-7">
                   {loading && pieces.length === 0 ? (
-                    <span className="text-muted-foreground">Loading tokenizer…</span>
+                    // The vocabulary is a ~2MB lazy chunk. A skeleton shaped
+                    // like the eventual token pills reads as "working" rather
+                    // than "broken", which a bare line of text does not.
+                    <div aria-live="polite" aria-busy="true">
+                      <span className="sr-only">Loading the tokenizer vocabulary…</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[8, 5, 11, 4, 7, 9, 3, 6, 10, 5, 8, 4].map((w, i) => (
+                          <span
+                            key={i}
+                            aria-hidden="true"
+                            style={{ width: `${w * 8}px` }}
+                            className="h-5 animate-pulse rounded-sm bg-border"
+                          />
+                        ))}
+                      </div>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        Downloading the tokenizer vocabulary — this happens once per visit.
+                      </p>
+                    </div>
                   ) : pieces.length === 0 ? (
                     <span className="text-muted-foreground">Type something above to see its tokens.</span>
                   ) : (

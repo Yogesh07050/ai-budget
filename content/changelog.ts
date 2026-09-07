@@ -15,6 +15,13 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-09-07",
+    kind: "feature",
+    title: "Invoice analyzer, shareable preview cards, and embeddable widgets",
+    description:
+      "New: paste a provider usage export into the AI Invoice Analyzer to see spend by model, daily trend, cost per request, and quantified savings — parsed entirely in your browser. Shared calculator links now generate a preview card showing the actual number. Calculators can be embedded in your own site via /widgets, results export as Markdown or CSV, the planner shows a running total from step one, and there's now a price-change RSS feed, an llms.txt for AI assistants, provider pages, and a full-site search page.",
+  },
+  {
     date: "2026-09-01",
     kind: "feature",
     title: "13 new calculators, real tokenization, and multi-currency",

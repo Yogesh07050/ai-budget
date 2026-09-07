@@ -270,7 +270,7 @@ export function SelfHostingCalculator() {
         <InfoBox tone="info">{INFRA_PRICING_DISCLAIMER}</InfoBox>
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="self-hosting-vs-api" />
           <ResetButton onClick={reset} />
         </div>
       </div>

@@ -1,0 +1,57 @@
+name: AI cost check
+
+# Fails the build when a projected AI spend exceeds its budget, so a prompt
+# change that quietly triples token usage is caught in review rather than on
+# next month's invoice.
+#
+# This workflow checks this repo's own example budgets. To use it in your
+# project, copy this file and point the steps at your own numbers — the CLI
+# reads the public pricing API, so no install or API key is needed.
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "scripts/**"
+      - ".github/workflows/ai-cost-check.yml"
+  workflow_dispatch:
+
+jobs:
+  cost-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Each check names a workload and the ceiling it must stay under.
+      # Exit code 1 from the CLI fails the step, and therefore the PR.
+      - name: Chat workload stays under budget
+        run: |
+          node scripts/cli.mjs cost \
+            --model gpt-4o-mini \
+            --in 1000 --out 500 --requests 1000000 \
+            --max-monthly 1000
+
+      - name: Agent workload stays under budget
+        run: |
+          node scripts/cli.mjs agent \
+            --model claude-sonnet-5 \
+            --system 2000 --steps 12 --out 400 --tool-result 800 \
+            --runs 5000 \
+            --max-monthly 2000
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### AI cost check"
+            echo ""
+            echo "Rates from https://www.aibudget.in/api/pricing"
+            echo ""
+            echo '```'
+            node scripts/cli.mjs compare --in 1000 --out 500 --requests 1000000 | head -12
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

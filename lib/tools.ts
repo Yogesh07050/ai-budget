@@ -18,6 +18,14 @@ export const TOOLS: ToolMeta[] = [
     category: "cost",
   },
   {
+    slug: "invoice-analyzer",
+    name: "AI Invoice Analyzer",
+    shortName: "Invoice Analyzer",
+    description: "Paste your usage export and see where the money actually went — plus what would cut it.",
+    category: "cost",
+    isNew: true,
+  },
+  {
     slug: "what-can-i-build",
     name: "What Can I Build For My Budget?",
     shortName: "Budget → Capability",

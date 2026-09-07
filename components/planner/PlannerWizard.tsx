@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PlannerStepNav, type WizardStep } from "./PlannerStepNav";
+import { PlannerLiveTotal } from "./PlannerLiveTotal";
 import { ApplicationStep } from "./steps/ApplicationStep";
 import { UsageStep } from "./steps/UsageStep";
 import { ModelStep } from "./steps/ModelStep";
@@ -16,7 +17,12 @@ import { calculatePlannerBudget } from "@/lib/planner/calculations";
 import { generatePlannerRecommendations } from "@/lib/planner/recommendations";
 import { findModelPricing } from "@/lib/pricing/models";
 import type { PlannerState } from "@/lib/planner/types";
-import { trackToolView, trackToolCalculation } from "@/lib/analytics";
+import {
+  trackToolView,
+  trackToolCalculation,
+  trackPlannerStep,
+  trackPlannerCompleted,
+} from "@/lib/analytics";
 
 const STORAGE_KEY = "aibudget-planner-state";
 
@@ -153,8 +159,14 @@ export function PlannerWizard() {
     [state, result]
   );
 
+  // Recording which step someone reaches shows exactly where the wizard
+  // loses people — the single most useful thing to know about a funnel.
   useEffect(() => {
-    if (safeCurrentStepId === "budget") trackToolCalculation("planner");
+    trackPlannerStep(safeCurrentStepId);
+    if (safeCurrentStepId === "budget") {
+      trackToolCalculation("planner");
+      trackPlannerCompleted();
+    }
   }, [safeCurrentStepId]);
 
   const currentIndex = steps.findIndex((s) => s.id === safeCurrentStepId);
@@ -186,9 +198,13 @@ export function PlannerWizard() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr]">
-      <aside>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
+      <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
         <PlannerStepNav steps={steps} currentStepId={safeCurrentStepId} onSelect={goTo} />
+
+        {/* The budget step shows its own detailed result; a second copy there
+            would just be noise. */}
+        {safeCurrentStepId !== "budget" && <PlannerLiveTotal result={result} />}
       </aside>
 
       <div>

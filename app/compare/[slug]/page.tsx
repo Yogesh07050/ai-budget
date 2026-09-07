@@ -62,10 +62,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!parsed) return {};
 
   const { a, b } = parsed;
+  const aBlended = blendedPricePerMillion(a);
+  const bBlended = blendedPricePerMillion(b);
+  const cheaper = aBlended <= bBlended ? a : b;
+  const ratio = Math.max(aBlended, bBlended) / Math.max(Math.min(aBlended, bBlended), 0.0001);
+
   return buildMetadata({
     title: `${a.displayName} vs ${b.displayName} — Pricing Compared`,
     description: `Side-by-side pricing, context windows, and cost per request for ${a.displayName} and ${b.displayName}. Calculate which is cheaper for your workload.`,
     path: `/compare/${slug}`,
+    og: {
+      // The verdict is the shareable part, so put it on the card.
+      value: `${ratio.toFixed(1)}× cheaper`,
+      label: cheaper.displayName,
+      title: `${a.displayName} vs ${b.displayName}`,
+      subtitle: "Blended cost per million tokens, 3:1 input to output",
+      badge: "Comparison",
+    },
   });
 }
 

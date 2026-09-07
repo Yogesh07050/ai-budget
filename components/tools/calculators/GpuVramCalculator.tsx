@@ -239,7 +239,7 @@ export function GpuVramCalculator() {
         </InfoBox>
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="gpu-vram-calculator" />
           <ResetButton onClick={reset} />
         </div>
       </div>

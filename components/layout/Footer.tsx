@@ -20,7 +20,16 @@ const columns = [
       { href: "/templates", label: "Cost templates" },
       { href: "/glossary", label: "Glossary" },
       { href: "/learn", label: "Guides" },
+      { href: "/search", label: "Search" },
+    ],
+  },
+  {
+    title: "Build on it",
+    links: [
+      { href: "/widgets", label: "Embed a widget" },
       { href: "/api/pricing", label: "Pricing API" },
+      { href: "/llms.txt", label: "llms.txt" },
+      { href: "/feed.xml", label: "Price change RSS" },
     ],
   },
   {
@@ -39,7 +48,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border">
       <Container className="py-12">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-6">
           <div className="col-span-2">
             <Logo />
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">

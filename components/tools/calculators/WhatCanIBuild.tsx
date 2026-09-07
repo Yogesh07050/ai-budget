@@ -163,7 +163,7 @@ export function WhatCanIBuild() {
         ))}
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="what-can-i-build" />
         </div>
       </div>
     </Card>

@@ -237,7 +237,7 @@ export function ModelRouterCalculator() {
         ))}
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="model-router-calculator" />
         </div>
       </div>
     </Card>

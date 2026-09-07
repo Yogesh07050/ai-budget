@@ -9,6 +9,7 @@ import {
   isCurrencyCode,
   type CurrencyCode,
 } from "@/lib/pricing/currency";
+import { trackCurrencyChanged } from "@/lib/analytics";
 
 const STORAGE_KEY = "aibudget-currency";
 
@@ -46,6 +47,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
   const setCurrency = useCallback((code: CurrencyCode) => {
     setCurrencyState(code);
+    trackCurrencyChanged(code);
     try {
       localStorage.setItem(STORAGE_KEY, code);
     } catch {

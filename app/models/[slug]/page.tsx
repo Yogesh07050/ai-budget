@@ -36,6 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${model.displayName} Pricing & Cost Calculator`,
     description: `${model.displayName} costs $${model.inputPricePerMillionTokens} per million input tokens and $${model.outputPricePerMillionTokens} per million output tokens, with a ${formatCompactNumber(model.contextWindowTokens)} token context window. Calculate your cost.`,
     path: `/models/${slug}`,
+    og: {
+      // Lead the share card with the price, not the model name — the price is
+      // what makes someone click.
+      value: `$${model.inputPricePerMillionTokens} / $${model.outputPricePerMillionTokens}`,
+      label: "Per 1M tokens · in / out",
+      title: model.displayName,
+      subtitle: `${model.providerName} · ${formatCompactNumber(model.contextWindowTokens)} token context${model.verified ? "" : " · unverified rate"}`,
+      badge: model.providerName,
+    },
   });
 }
 

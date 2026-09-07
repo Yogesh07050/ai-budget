@@ -254,7 +254,7 @@ export function PromptCachingCalculator() {
         ))}
 
         <div className="flex flex-wrap gap-3">
-          <ShareButton state={state} defaults={DEFAULTS} />
+          <ShareButton state={state} defaults={DEFAULTS} tool="prompt-caching-calculator" />
         </div>
       </div>
     </Card>
