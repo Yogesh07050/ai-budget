@@ -65,10 +65,10 @@ Live at [aibudget.in](https://www.aibudget.in).
   to enable; both are cookieless, and the CSP widens by exactly the configured host. Only
   anonymous event names and slugs are ever sent — never user input, costs, or share URLs.
 - **10 educational guides** (`/learn`) explaining the math and product concepts.
-- **Sourced pricing with a verification state** — every rate carries a `source` URL and
-  `lastUpdated` date, plus a `verified` flag. Unverified rates are badged everywhere they appear
-  and excluded from "cheapest model" rankings and planner recommendations. See "Updating model
-  pricing" below.
+- **Sourced pricing with a verification state** — 35 LLMs across 11 providers, each carrying a
+  `source` URL, a `lastUpdated` date, and a `verified` flag. 22 were read off the provider's own
+  pricing page; the rest are badged unverified everywhere they appear and excluded from "cheapest
+  model" rankings and planner recommendations. See "Updating model pricing" below.
 - All calculators run entirely client-side — no backend, no data collection.
 - SEO: per-page metadata, sitemap, robots.txt, JSON-LD structured data, short-URL redirects for
   high-intent search terms (see `next.config.ts`).
@@ -157,6 +157,12 @@ Calculation logic is intentionally kept out of JSX. The Planner, the AI Project 
 and the LLM/Embedding calculators all call the same pure functions in `lib/calculations/` —
 `lib/planner/calculations.ts` is a thin wrapper that adds the low/expected/high range on top,
 it does not reimplement the math.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The most valuable contribution is a corrected price —
+`node scripts/check-pricing-freshness.mjs --check-urls` lists what currently needs checking.
+Licensed under [MIT](LICENSE).
 
 ## Local development
 

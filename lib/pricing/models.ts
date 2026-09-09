@@ -5,24 +5,27 @@ import type { ModelPricing, EmbeddingModelPricing } from "@/lib/types";
  *
  * Two classes of entry live here, distinguished by `verified`:
  *
- *   verified: true  — the rate was checked against the provider's own
- *                     pricing page (see `source`) on the date in
- *                     `lastUpdated`. Safe to quote.
- *   verified: false — community-reported / from public documentation but
- *                     NOT re-checked against the provider's page. Rendered
- *                     with an "unverified" badge everywhere it appears and
- *                     excluded from `cheapestModel()` rankings so it can
- *                     never silently become a headline number.
+ *   verified: true  — the rate was read off the provider's own pricing page
+ *                     (see `source`) on the date in `lastUpdated`. Safe to
+ *                     quote.
+ *   verified: false — from public documentation but NOT re-checked against
+ *                     the provider's page. Rendered with an "unverified"
+ *                     badge everywhere it appears and excluded from
+ *                     `cheapestModels()` and from the planner's
+ *                     switch-model recommendation, so a community-reported
+ *                     number can never become a headline claim.
  *
  * Never promote an entry to `verified: true` without actually opening
  * `source` and reading the number off the page.
  *
- * One caveat on `verified: true` entries: the base input/output rates were
- * read off the provider's page, but `cachedInputPricePerMillionTokens` and
- * `batchDiscount` are derived from each provider's *documented* multipliers
- * (see CACHE_READ_MULTIPLIER below) rather than transcribed per model. They
- * follow published ratios, not guesses — but if a provider ever prices
- * caching per-model, these need re-checking individually.
+ * Two caveats on `verified: true` entries:
+ *
+ *  1. `verified` attests to the *rate*. Where a context window could not be
+ *     read off the same page it is marked in `notes` as a family default.
+ *  2. Where a provider documents caching as a multiplier rather than a
+ *     per-model rate, `cachedInputPricePerMillionTokens` is derived from that
+ *     published multiplier (see CACHE_READ_MULTIPLIER). Anthropic and OpenAI
+ *     publish per-model cache rates, so theirs are read directly.
  */
 export const PRICING_DISCLAIMER =
   "Pricing was verified against each provider's official pricing page on the date shown per model. Provider pricing changes without notice — confirm current rates before making a purchasing decision.";
@@ -32,8 +35,8 @@ export const UNVERIFIED_DISCLAIMER =
 
 /**
  * Prompt-cache read multipliers, applied to a model's list input price when
- * the provider documents caching but we store only the base rate. These are
- * the published ratios, not independently derived numbers.
+ * the provider documents caching as a ratio rather than a per-model rate.
+ * These are the published ratios, not independently derived numbers.
  */
 export const CACHE_READ_MULTIPLIER: Record<string, number> = {
   openai: 0.5,
@@ -52,8 +55,133 @@ export const CACHE_WRITE_MULTIPLIER: Record<string, number> = {
 
 export const MODEL_PRICING: ModelPricing[] = [
   // ---------------------------------------------------------------------
-  // Verified against provider pricing pages on 2026-08-27.
+  // OpenAI — read from developers.openai.com/api/docs/pricing on 2026-09-09.
+  // Context windows for the 5.6/6 flagships come from the models page the
+  // same day; the 4.x windows were already on file.
   // ---------------------------------------------------------------------
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-6-astra",
+    displayName: "GPT-6 Astra",
+    inputPricePerMillionTokens: 10,
+    outputPricePerMillionTokens: 50,
+    cachedInputPricePerMillionTokens: 1,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_050_000,
+    maxOutputTokens: 128_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "frontier",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-5.6-sol",
+    displayName: "GPT-5.6 Sol",
+    inputPricePerMillionTokens: 4,
+    outputPricePerMillionTokens: 20,
+    cachedInputPricePerMillionTokens: 0.4,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_050_000,
+    maxOutputTokens: 128_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "frontier",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-5.6-terra",
+    displayName: "GPT-5.6 Terra",
+    inputPricePerMillionTokens: 2,
+    outputPricePerMillionTokens: 12,
+    cachedInputPricePerMillionTokens: 0.2,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_050_000,
+    maxOutputTokens: 128_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "balanced",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-5.6-luna",
+    displayName: "GPT-5.6 Luna",
+    inputPricePerMillionTokens: 0.2,
+    outputPricePerMillionTokens: 1.2,
+    cachedInputPricePerMillionTokens: 0.02,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_050_000,
+    maxOutputTokens: 128_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "economy",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-4.1",
+    displayName: "GPT-4.1",
+    inputPricePerMillionTokens: 2,
+    outputPricePerMillionTokens: 8,
+    cachedInputPricePerMillionTokens: 0.5,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_047_576,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "balanced",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-4.1-mini",
+    displayName: "GPT-4.1 mini",
+    inputPricePerMillionTokens: 0.4,
+    outputPricePerMillionTokens: 1.6,
+    cachedInputPricePerMillionTokens: 0.1,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_047_576,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "economy",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "gpt-4.1-nano",
+    displayName: "GPT-4.1 nano",
+    inputPricePerMillionTokens: 0.1,
+    outputPricePerMillionTokens: 0.4,
+    cachedInputPricePerMillionTokens: 0.025,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_047_576,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+    tier: "economy",
+    modalities: ["text", "vision"],
+  },
   {
     provider: "openai",
     providerName: "OpenAI",
@@ -66,7 +194,7 @@ export const MODEL_PRICING: ModelPricing[] = [
     contextWindowTokens: 128_000,
     maxOutputTokens: 16_384,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
     source: "https://developers.openai.com/api/docs/pricing",
     verified: true,
     tier: "balanced",
@@ -84,10 +212,35 @@ export const MODEL_PRICING: ModelPricing[] = [
     contextWindowTokens: 128_000,
     maxOutputTokens: 16_384,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
     source: "https://developers.openai.com/api/docs/pricing",
     verified: true,
     tier: "economy",
+    modalities: ["text", "vision"],
+  },
+
+  // ---------------------------------------------------------------------
+  // Anthropic — read from platform.claude.com pricing on 2026-09-09.
+  // The page states Claude 4.6 and later include the full 1M context window
+  // at standard pricing; earlier models keep their documented windows.
+  // ---------------------------------------------------------------------
+  {
+    provider: "anthropic",
+    providerName: "Anthropic",
+    model: "claude-fable-5-1",
+    displayName: "Claude Fable 5.1",
+    inputPricePerMillionTokens: 10,
+    outputPricePerMillionTokens: 50,
+    cachedInputPricePerMillionTokens: 0.25,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_000_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
+    notes:
+      "Cache hits are 0.025× base input on Fable 5.1 — a quarter of the usual 0.1× — which makes caching unusually effective on this model.",
+    verified: true,
+    tier: "frontier",
     modalities: ["text", "vision"],
   },
   {
@@ -102,7 +255,24 @@ export const MODEL_PRICING: ModelPricing[] = [
     contextWindowTokens: 1_000_000,
     maxOutputTokens: 64_000,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
+    verified: true,
+    tier: "frontier",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "anthropic",
+    providerName: "Anthropic",
+    model: "claude-opus-4-8",
+    displayName: "Claude Opus 4.8",
+    inputPricePerMillionTokens: 5,
+    outputPricePerMillionTokens: 25,
+    cachedInputPricePerMillionTokens: 0.5,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_000_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
     verified: true,
     tier: "frontier",
@@ -120,9 +290,29 @@ export const MODEL_PRICING: ModelPricing[] = [
     contextWindowTokens: 1_000_000,
     maxOutputTokens: 64_000,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
-    notes: "$2/$10 introductory pricing was made Anthropic's standard price for Sonnet 5.",
+    notes:
+      "The $2/$10 launch pricing is now the standard price; a scheduled rise to $3/$15 on 2026-09-01 did not happen.",
+    verified: true,
+    tier: "balanced",
+    modalities: ["text", "vision"],
+  },
+  {
+    provider: "anthropic",
+    providerName: "Anthropic",
+    model: "claude-sonnet-4-6",
+    displayName: "Claude Sonnet 4.6",
+    inputPricePerMillionTokens: 3,
+    outputPricePerMillionTokens: 15,
+    cachedInputPricePerMillionTokens: 0.3,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_000_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
+    notes:
+      "Uses the previous tokenizer. Claude 4.7 and later switched to one that produces roughly 30% more tokens for the same text, so a straight per-token price comparison across that boundary understates the newer models.",
     verified: true,
     tier: "balanced",
     modalities: ["text", "vision"],
@@ -139,136 +329,10 @@ export const MODEL_PRICING: ModelPricing[] = [
     contextWindowTokens: 200_000,
     maxOutputTokens: 64_000,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
     verified: true,
     tier: "economy",
-    modalities: ["text", "vision"],
-  },
-  {
-    provider: "google",
-    providerName: "Google",
-    model: "gemini-3.1-pro",
-    displayName: "Gemini 3.1 Pro",
-    inputPricePerMillionTokens: 2,
-    outputPricePerMillionTokens: 12,
-    cachedInputPricePerMillionTokens: 0.5,
-    batchDiscount: 0.5,
-    contextWindowTokens: 1_000_000,
-    currency: "USD",
-    lastUpdated: "2026-08-27",
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
-    notes: "Rate shown is for prompts up to 200K tokens; longer prompts are billed at a higher rate.",
-    verified: true,
-    tier: "frontier",
-    modalities: ["text", "vision", "audio"],
-  },
-  {
-    provider: "google",
-    providerName: "Google",
-    model: "gemini-2.5-flash",
-    displayName: "Gemini 2.5 Flash",
-    inputPricePerMillionTokens: 0.3,
-    outputPricePerMillionTokens: 2.5,
-    cachedInputPricePerMillionTokens: 0.075,
-    batchDiscount: 0.5,
-    contextWindowTokens: 1_000_000,
-    currency: "USD",
-    lastUpdated: "2026-08-27",
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
-    verified: true,
-    tier: "economy",
-    modalities: ["text", "vision", "audio"],
-  },
-
-  // ---------------------------------------------------------------------
-  // Unverified — public documentation, not re-checked. See UNVERIFIED_DISCLAIMER.
-  // ---------------------------------------------------------------------
-  {
-    provider: "openai",
-    providerName: "OpenAI",
-    model: "gpt-4.1",
-    displayName: "GPT-4.1",
-    inputPricePerMillionTokens: 2,
-    outputPricePerMillionTokens: 8,
-    cachedInputPricePerMillionTokens: 0.5,
-    batchDiscount: 0.5,
-    contextWindowTokens: 1_047_576,
-    currency: "USD",
-    lastUpdated: "2026-08-31",
-    source: "https://developers.openai.com/api/docs/pricing",
-    verified: false,
-    tier: "balanced",
-    modalities: ["text", "vision"],
-  },
-  {
-    provider: "openai",
-    providerName: "OpenAI",
-    model: "gpt-4.1-mini",
-    displayName: "GPT-4.1 mini",
-    inputPricePerMillionTokens: 0.4,
-    outputPricePerMillionTokens: 1.6,
-    cachedInputPricePerMillionTokens: 0.1,
-    batchDiscount: 0.5,
-    contextWindowTokens: 1_047_576,
-    currency: "USD",
-    lastUpdated: "2026-08-31",
-    source: "https://developers.openai.com/api/docs/pricing",
-    verified: false,
-    tier: "economy",
-    modalities: ["text", "vision"],
-  },
-  {
-    provider: "openai",
-    providerName: "OpenAI",
-    model: "gpt-4.1-nano",
-    displayName: "GPT-4.1 nano",
-    inputPricePerMillionTokens: 0.1,
-    outputPricePerMillionTokens: 0.4,
-    cachedInputPricePerMillionTokens: 0.025,
-    batchDiscount: 0.5,
-    contextWindowTokens: 1_047_576,
-    currency: "USD",
-    lastUpdated: "2026-08-31",
-    source: "https://developers.openai.com/api/docs/pricing",
-    verified: false,
-    tier: "economy",
-    modalities: ["text", "vision"],
-  },
-  {
-    provider: "openai",
-    providerName: "OpenAI",
-    model: "o3",
-    displayName: "o3 (reasoning)",
-    inputPricePerMillionTokens: 2,
-    outputPricePerMillionTokens: 8,
-    cachedInputPricePerMillionTokens: 0.5,
-    batchDiscount: 0.5,
-    contextWindowTokens: 200_000,
-    currency: "USD",
-    lastUpdated: "2026-08-31",
-    source: "https://developers.openai.com/api/docs/pricing",
-    notes: "Reasoning models bill hidden thinking tokens as output — real cost runs well above a naive estimate.",
-    verified: false,
-    tier: "frontier",
-    modalities: ["text", "vision"],
-  },
-  {
-    provider: "openai",
-    providerName: "OpenAI",
-    model: "o4-mini",
-    displayName: "o4-mini (reasoning)",
-    inputPricePerMillionTokens: 1.1,
-    outputPricePerMillionTokens: 4.4,
-    cachedInputPricePerMillionTokens: 0.275,
-    batchDiscount: 0.5,
-    contextWindowTokens: 200_000,
-    currency: "USD",
-    lastUpdated: "2026-08-31",
-    source: "https://developers.openai.com/api/docs/pricing",
-    notes: "Reasoning models bill hidden thinking tokens as output.",
-    verified: false,
-    tier: "balanced",
     modalities: ["text", "vision"],
   },
   {
@@ -282,63 +346,136 @@ export const MODEL_PRICING: ModelPricing[] = [
     batchDiscount: 0.5,
     contextWindowTokens: 200_000,
     currency: "USD",
-    lastUpdated: "2026-08-31",
+    lastUpdated: "2026-09-09",
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
-    verified: false,
+    notes: "Retired on the first-party API; still available on Bedrock and Google Cloud.",
+    verified: true,
     tier: "frontier",
     modalities: ["text", "vision"],
   },
   {
     provider: "anthropic",
     providerName: "Anthropic",
-    model: "claude-sonnet-4",
-    displayName: "Claude Sonnet 4",
-    inputPricePerMillionTokens: 3,
-    outputPricePerMillionTokens: 15,
-    cachedInputPricePerMillionTokens: 0.3,
+    model: "claude-haiku-3-5",
+    displayName: "Claude Haiku 3.5",
+    inputPricePerMillionTokens: 0.8,
+    outputPricePerMillionTokens: 4,
+    cachedInputPricePerMillionTokens: 0.08,
     batchDiscount: 0.5,
     contextWindowTokens: 200_000,
     currency: "USD",
-    lastUpdated: "2026-08-31",
+    lastUpdated: "2026-09-09",
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
-    verified: false,
-    tier: "balanced",
+    notes: "Retired on the first-party API; still available on Bedrock and Google Cloud.",
+    verified: true,
+    tier: "economy",
     modalities: ["text", "vision"],
   },
+
+  // ---------------------------------------------------------------------
+  // Google — read from ai.google.dev/gemini-api/docs/pricing on 2026-09-09.
+  // Context windows were not on that page and the models page did not list
+  // them either, so the figures below are the Gemini family default and are
+  // flagged as such in `notes`.
+  // ---------------------------------------------------------------------
   {
     provider: "google",
     providerName: "Google",
-    model: "gemini-2.5-pro",
-    displayName: "Gemini 2.5 Pro",
-    inputPricePerMillionTokens: 1.25,
-    outputPricePerMillionTokens: 10,
-    cachedInputPricePerMillionTokens: 0.31,
+    model: "gemini-3.1-pro-preview",
+    displayName: "Gemini 3.1 Pro",
+    inputPricePerMillionTokens: 2,
+    outputPricePerMillionTokens: 12,
+    cachedInputPricePerMillionTokens: 0.5,
     batchDiscount: 0.5,
-    contextWindowTokens: 1_048_576,
+    contextWindowTokens: 1_000_000,
     currency: "USD",
-    lastUpdated: "2026-08-31",
+    lastUpdated: "2026-09-09",
     source: "https://ai.google.dev/gemini-api/docs/pricing",
-    verified: false,
+    notes:
+      "Rate shown is for prompts up to 200K tokens; above that it rises to $4 input / $18 output per million.",
+    verified: true,
     tier: "frontier",
     modalities: ["text", "vision", "audio"],
   },
   {
     provider: "google",
     providerName: "Google",
-    model: "gemini-2.0-flash",
-    displayName: "Gemini 2.0 Flash",
-    inputPricePerMillionTokens: 0.1,
-    outputPricePerMillionTokens: 0.4,
-    cachedInputPricePerMillionTokens: 0.025,
+    model: "gemini-3.8-flash",
+    displayName: "Gemini 3.8 Flash",
+    inputPricePerMillionTokens: 0.75,
+    outputPricePerMillionTokens: 3.75,
+    cachedInputPricePerMillionTokens: 0.075,
     batchDiscount: 0.5,
-    contextWindowTokens: 1_048_576,
+    contextWindowTokens: 1_000_000,
     currency: "USD",
-    lastUpdated: "2026-08-31",
+    lastUpdated: "2026-09-09",
     source: "https://ai.google.dev/gemini-api/docs/pricing",
-    verified: false,
+    notes:
+      "Promotional pricing through 2026-12-31; doubles to $1.50 input / $7.50 output on 2027-01-01. Context window is the Gemini family default and was not stated on the pricing page.",
+    verified: true,
+    tier: "balanced",
+    modalities: ["text", "vision", "audio"],
+  },
+  {
+    provider: "google",
+    providerName: "Google",
+    model: "gemini-3.5-flash",
+    displayName: "Gemini 3.5 Flash",
+    inputPricePerMillionTokens: 1.5,
+    outputPricePerMillionTokens: 9,
+    cachedInputPricePerMillionTokens: 0.15,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_000_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    notes: "Context window is the Gemini family default and was not stated on the pricing page.",
+    verified: true,
+    tier: "balanced",
+    modalities: ["text", "vision", "audio"],
+  },
+  {
+    provider: "google",
+    providerName: "Google",
+    model: "gemini-3.5-flash-lite",
+    displayName: "Gemini 3.5 Flash-Lite",
+    inputPricePerMillionTokens: 0.3,
+    outputPricePerMillionTokens: 2.5,
+    cachedInputPricePerMillionTokens: 0.03,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_000_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    notes: "Context window is the Gemini family default and was not stated on the pricing page.",
+    verified: true,
     tier: "economy",
     modalities: ["text", "vision", "audio"],
   },
+  {
+    provider: "google",
+    providerName: "Google",
+    model: "gemini-3.1-flash-lite",
+    displayName: "Gemini 3.1 Flash-Lite",
+    inputPricePerMillionTokens: 0.25,
+    outputPricePerMillionTokens: 1.5,
+    cachedInputPricePerMillionTokens: 0.025,
+    batchDiscount: 0.5,
+    contextWindowTokens: 1_000_000,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    notes:
+      "Text, image and video input; audio input is billed higher, at $0.50 per million. Context window is the Gemini family default and was not stated on the pricing page.",
+    verified: true,
+    tier: "economy",
+    modalities: ["text", "vision", "audio"],
+  },
+
+  // ---------------------------------------------------------------------
+  // Unverified — public documentation, not re-checked against the provider's
+  // own page. See UNVERIFIED_DISCLAIMER.
+  // ---------------------------------------------------------------------
   {
     provider: "deepseek",
     providerName: "DeepSeek",
@@ -349,14 +486,15 @@ export const MODEL_PRICING: ModelPricing[] = [
     cachedInputPricePerMillionTokens: 0.07,
     contextWindowTokens: 64_000,
     currency: "USD",
-    lastUpdated: "2026-08-31",
+    lastUpdated: "2026-09-09",
     source: "https://api-docs.deepseek.com/quick_start/pricing",
+    notes:
+      "DeepSeek's documented lineup has moved on to v4 models (deepseek-v4-flash, deepseek-v4-pro); the pricing page did not expose rates when last checked on 2026-09-09. Treat this V3 rate as historical.",
     verified: false,
     tier: "economy",
     modalities: ["text"],
     openWeights: true,
     paramsB: 671,
-    notes: "Mixture-of-experts: 671B total parameters, ~37B active per token.",
   },
   {
     provider: "deepseek",
@@ -368,9 +506,10 @@ export const MODEL_PRICING: ModelPricing[] = [
     cachedInputPricePerMillionTokens: 0.14,
     contextWindowTokens: 64_000,
     currency: "USD",
-    lastUpdated: "2026-08-31",
+    lastUpdated: "2026-09-09",
     source: "https://api-docs.deepseek.com/quick_start/pricing",
-    notes: "Reasoning model — thinking tokens are billed as output.",
+    notes:
+      "Reasoning model — thinking tokens are billed as output. Superseded by DeepSeek's v4 lineup; treat this rate as historical.",
     verified: false,
     tier: "balanced",
     modalities: ["text"],
@@ -568,7 +707,7 @@ export const EMBEDDING_MODEL_PRICING: EmbeddingModelPricing[] = [
     truncatableTo: [512, 768, 1024, 1536],
     maxInputTokens: 8191,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
     source: "https://developers.openai.com/api/docs/pricing",
     verified: true,
   },
@@ -582,8 +721,22 @@ export const EMBEDDING_MODEL_PRICING: EmbeddingModelPricing[] = [
     truncatableTo: [256, 1024, 3072],
     maxInputTokens: 8191,
     currency: "USD",
-    lastUpdated: "2026-08-27",
+    lastUpdated: "2026-09-09",
     source: "https://developers.openai.com/api/docs/pricing",
+    verified: true,
+  },
+  {
+    provider: "openai",
+    providerName: "OpenAI",
+    model: "text-embedding-ada-002",
+    displayName: "Text Embedding Ada 002",
+    pricePerMillionTokens: 0.1,
+    dimensions: 1536,
+    maxInputTokens: 8191,
+    currency: "USD",
+    lastUpdated: "2026-09-09",
+    source: "https://developers.openai.com/api/docs/pricing",
+    notes: "Superseded by the v3 embeddings, which are cheaper and better.",
     verified: true,
   },
   {
@@ -597,7 +750,8 @@ export const EMBEDDING_MODEL_PRICING: EmbeddingModelPricing[] = [
     currency: "USD",
     lastUpdated: "2026-08-27",
     source: "https://ai.google.dev/gemini-api/docs/pricing",
-    verified: true,
+    verified: false,
+    notes: "Not listed on the pricing page when last checked on 2026-09-09.",
   },
   {
     provider: "cohere",

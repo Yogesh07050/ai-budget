@@ -16,6 +16,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-09-09",
+    kind: "pricing",
+    title: "Pricing re-verified against OpenAI, Anthropic, and Google",
+    description:
+      "Every OpenAI, Anthropic, and Google rate has been read off the provider's own pricing page and is now marked verified. Added: GPT-6 Astra, GPT-5.6 Sol/Terra/Luna, Claude Fable 5.1, Claude Opus 4.8, Claude Sonnet 4.6, Claude Haiku 3.5, Gemini 3.8 Flash, Gemini 3.5 Flash, Gemini 3.5 Flash-Lite and Gemini 3.1 Flash-Lite. Removed models no longer listed by their provider: o3, o4-mini, Gemini 2.5 Pro, Gemini 2.5 Flash and Gemini 2.0 Flash. Confirmed Claude Sonnet 5 stays at $2/$10 — the increase to $3/$15 scheduled for 1 September did not happen. Two things worth knowing: Gemini 3.8 Flash is on promotional pricing that doubles on 1 January 2027, and Claude 4.7 and later use a tokenizer producing roughly 30% more tokens for the same text, so per-token prices are not directly comparable across that boundary. DeepSeek's lineup has moved to v4 models and its published rates were unreadable, so the V3/R1 entries are flagged historical.",
+  },
+  {
+    date: "2026-09-09",
     kind: "feature",
     title: "Three-step planner, multi-model comparison, and mobile tables",
     description:

@@ -1,5 +1,5 @@
 import type { AppType, PlannerState } from "./types";
-import { MODEL_PRICING, EMBEDDING_MODEL_PRICING } from "@/lib/pricing/models";
+import { MODEL_PRICING, EMBEDDING_MODEL_PRICING, findModelPricing } from "@/lib/pricing/models";
 
 export interface ApplicationTypeMeta {
   id: AppType;
@@ -117,7 +117,25 @@ const INFRA_DEFAULTS = {
 export const INFRA_LOW_MULTIPLIER = 0.5;
 export const INFRA_HIGH_MULTIPLIER = 2.5;
 
-export const DEFAULT_LLM_MODEL = { provider: MODEL_PRICING[1].provider, model: MODEL_PRICING[1].model };
+/**
+ * Named rather than indexed into MODEL_PRICING: an index quietly becomes a
+ * different — and possibly far pricier — default the moment the pricing list
+ * is reordered, which is exactly what happened when new flagships were added
+ * at the top. A cheap, widely-understood model is the right starting point
+ * for someone who hasn't chosen yet.
+ *
+ * Falls back to the first entry if the named model is ever retired, so the
+ * planner still starts with something valid.
+ */
+const DEFAULT_LLM_KEY = { provider: "openai", model: "gpt-4o-mini" };
+
+export const DEFAULT_LLM_MODEL = findModelPricing(
+  DEFAULT_LLM_KEY.provider,
+  DEFAULT_LLM_KEY.model
+)
+  ? DEFAULT_LLM_KEY
+  : { provider: MODEL_PRICING[0].provider, model: MODEL_PRICING[0].model };
+
 export const DEFAULT_EMBEDDING_MODEL = {
   provider: EMBEDDING_MODEL_PRICING[0].provider,
   model: EMBEDDING_MODEL_PRICING[0].model,

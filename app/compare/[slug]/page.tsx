@@ -37,18 +37,21 @@ function parseSlug(slug: string): { a: ModelPricing; b: ModelPricing } | null {
 }
 
 /**
- * Pre-renders the high-intent pairs — every combination involving a
- * source-verified model. The remaining combinations still resolve, they are
- * just rendered on first request rather than at build time, which keeps the
- * build from generating hundreds of low-traffic pages.
+ * Pre-renders the high-intent pairs: verified models compared within their own
+ * tier. People search "Sonnet vs GPT-4o", not "Opus vs Haiku", and with 20+
+ * verified models the full matrix runs to several hundred near-identical
+ * pages. Every other combination still resolves — it is rendered on first
+ * request instead of at build time. Keep this in step with the same filter in
+ * `app/sitemap.ts`.
  */
 export function generateStaticParams() {
   const verified = MODEL_PRICING.filter((m) => m.verified);
   const params: { slug: string }[] = [];
 
   for (const a of verified) {
-    for (const b of MODEL_PRICING) {
+    for (const b of verified) {
       if (modelSlug(a) === modelSlug(b)) continue;
+      if (a.tier !== b.tier) continue;
       params.push({ slug: `${modelSlug(a)}-vs-${modelSlug(b)}` });
     }
   }

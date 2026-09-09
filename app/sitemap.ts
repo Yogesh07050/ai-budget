@@ -33,14 +33,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const taskPaths = MODEL_TASKS.map((t) => `/cheapest-model-for/${t.slug}`);
 
-  // Only comparisons involving a verified model are listed. The rest still
-  // resolve on request, but shipping hundreds of low-value URLs to crawlers
-  // dilutes the pages that matter.
+  // Comparisons are limited to verified models within the same tier. Every
+  // pair still resolves on request, but people search "Sonnet vs GPT-4o", not
+  // "Opus vs Haiku" — and listing every combination would bury the pages that
+  // matter under hundreds of near-identical URLs. Same-tier pairs are both the
+  // high-intent ones and a set that stays manageable as the database grows.
   const verified = MODEL_PRICING.filter((m) => m.verified);
   const comparePaths: string[] = [];
   for (const a of verified) {
     for (const b of verified) {
       if (modelSlug(a) === modelSlug(b)) continue;
+      if (a.tier !== b.tier) continue;
       comparePaths.push(`/compare/${modelSlug(a)}-vs-${modelSlug(b)}`);
     }
   }
