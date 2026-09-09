@@ -91,13 +91,6 @@ export const TOOLS: ToolMeta[] = [
     isNew: true,
   },
   {
-    slug: "token-calculator",
-    name: "Token Calculator",
-    shortName: "Token Calculator",
-    description: "Estimate token usage from raw text before sending it to an LLM.",
-    category: "llm",
-  },
-  {
     slug: "image-token-calculator",
     name: "Image Token Calculator",
     shortName: "Image Tokens",
@@ -112,13 +105,6 @@ export const TOOLS: ToolMeta[] = [
     description: "Measure the token tax your function definitions add to every single call.",
     category: "llm",
     isNew: true,
-  },
-  {
-    slug: "model-comparison",
-    name: "Model Comparison",
-    shortName: "Model Comparison",
-    description: "Compare LLM pricing and context windows side by side, for your own usage.",
-    category: "llm",
   },
   {
     slug: "context-window-calculator",

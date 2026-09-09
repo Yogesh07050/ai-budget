@@ -16,6 +16,9 @@ import { formatCompactNumber, formatNumber, formatUSD } from "@/lib/utils/format
 import { trackToolCalculation, trackToolView } from "@/lib/analytics";
 import type { ModelPricing } from "@/lib/types";
 
+/** Every source-verified model, shown when the tray is empty. */
+const VERIFIED_MODELS = MODEL_PRICING.filter((m) => m.verified);
+
 /**
  * Compares every model in the tray against one workload.
  *
@@ -50,7 +53,11 @@ export function MultiCompare() {
     }
   }, []);
 
-  const models = urlModels ?? trayModels;
+  // Falling back to every verified model means an empty tray still shows
+  // something useful — this page absorbed the old standalone Model Comparison
+  // tool, whose whole job was the all-models view.
+  const usingFallback = !urlModels && trayModels.length === 0;
+  const models = urlModels ?? (trayModels.length > 0 ? trayModels : VERIFIED_MODELS);
 
   const rows = useMemo(
     () =>
@@ -70,11 +77,11 @@ export function MultiCompare() {
   if (models.length === 0) {
     return (
       <InfoBox tone="info">
-        Nothing selected yet. Add models from the{" "}
+        No verified models are available to compare right now. Browse the{" "}
         <Link href="/pricing" className="underline">
           pricing database
         </Link>{" "}
-        or any model page, then come back here to compare them side by side.
+        instead.
       </InfoBox>
     );
   }
@@ -199,7 +206,17 @@ export function MultiCompare() {
         ]}
       />
 
-      {!urlModels && (
+      {usingFallback && (
+        <InfoBox tone="info">
+          Showing every model with a source-verified rate. Add models to the tray from the{" "}
+          <Link href="/pricing" className="underline">
+            pricing database
+          </Link>{" "}
+          or any model page to narrow this to your own shortlist.
+        </InfoBox>
+      )}
+
+      {!urlModels && !usingFallback && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">In your tray:</span>
           {models.map((m) => (

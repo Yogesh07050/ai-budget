@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LlmCostCalculator } from "@/components/tools/calculators/LlmCostCalculator";
-import { TokenCalculator } from "@/components/tools/calculators/TokenCalculator";
+import { TokenizerPlayground } from "@/components/tools/calculators/TokenizerPlayground";
 import { RagChunkCalculator } from "@/components/tools/calculators/RagChunkCalculator";
 import { EmbeddingCostCalculator } from "@/components/tools/calculators/EmbeddingCostCalculator";
 import { ContextWindowCalculator } from "@/components/tools/calculators/ContextWindowCalculator";
@@ -19,7 +19,7 @@ import { getToolBySlug } from "@/lib/tools";
  */
 const CALCULATORS = {
   "llm-cost-calculator": LlmCostCalculator,
-  "token-calculator": TokenCalculator,
+  "tokenizer-playground": TokenizerPlayground,
   "rag-chunk-calculator": RagChunkCalculator,
   "embedding-cost-calculator": EmbeddingCostCalculator,
   "context-window-calculator": ContextWindowCalculator,

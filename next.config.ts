@@ -96,7 +96,24 @@ const nextConfig: NextConfig = {
       { source: "/ai-cost-calculator", destination: "/tools/ai-project-cost-calculator", permanent: true },
       { source: "/rag-cost-calculator", destination: "/tools/ai-project-cost-calculator", permanent: true },
       { source: "/embedding-cost-calculator", destination: "/tools/embedding-cost-calculator", permanent: true },
-      { source: "/token-calculator", destination: "/tools/token-calculator", permanent: true },
+      { source: "/token-calculator", destination: "/tools/tokenizer-playground", permanent: true },
+
+      // Two tools were folded into better versions of themselves. Both had
+      // real inbound links, so the old paths redirect rather than 404.
+      //
+      // The old Token Calculator estimated tokens at a flat 4 characters
+      // each — the very approximation the Tokenizer Playground exists to
+      // replace. Shipping both meant offering a wrong answer beside a right
+      // one.
+      //
+      // Model Comparison did what /compare does, minus the tray, the export,
+      // and the chart.
+      {
+        source: "/tools/token-calculator",
+        destination: "/tools/tokenizer-playground",
+        permanent: true,
+      },
+      { source: "/tools/model-comparison", destination: "/compare", permanent: true },
       { source: "/context-window-calculator", destination: "/tools/context-window-calculator", permanent: true },
     ];
   },

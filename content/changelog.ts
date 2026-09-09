@@ -16,6 +16,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-09-09",
+    kind: "feature",
+    title: "New logo, and two duplicate tools folded away",
+    description:
+      "A new triangle mark — a cost breakdown as a pyramid, and a delta for change. The old Token Calculator has been retired: it estimated tokens at a flat 4 characters each, the very approximation the Tokenizer Playground exists to replace, and shipping both meant offering a wrong answer beside a right one. Model Comparison has been folded into /compare, which does the same job with a comparison tray, export, and a chart; /compare now shows every verified model when your tray is empty. Both old URLs redirect. The homepage lost two sections that were showing the same links twice.",
+  },
+  {
+    date: "2026-09-09",
     kind: "pricing",
     title: "Pricing re-verified against OpenAI, Anthropic, and Google",
     description:

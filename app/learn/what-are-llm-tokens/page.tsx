@@ -34,7 +34,7 @@ export default function Page() {
       </p>
 
       <InlineCalculator
-        slug="token-calculator"
+        slug="tokenizer-playground"
         intro="Paste code or non-English text below and watch the characters-per-token ratio fall apart — that divergence is the whole reason estimates go wrong."
       />
       <ul>

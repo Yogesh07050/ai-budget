@@ -17,7 +17,7 @@ Live at [aibudget.in](https://www.aibudget.in).
   infrastructure, and optimization are collapsible "refine" panels on the result rather than
   mandatory steps — most people accept the defaults, so they shouldn't stand between the user and
   their number.
-- **22 standalone calculators** (`/tools`) across five categories — Cost & Budget, Tokens &
+- **21 standalone calculators** (`/tools`) across five categories — Cost & Budget, Tokens &
   Models, RAG & Embeddings, Infrastructure, and ML Metrics. All share the same calculation
   engine as the planner (`lib/calculations/`, `lib/planner/`) — no formula is implemented twice.
 - **Real tokenization** (`/tools/tokenizer-playground`) — actual BPE tokenizers

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LlmCostCalculator } from "@/components/tools/calculators/LlmCostCalculator";
-import { TokenCalculator } from "@/components/tools/calculators/TokenCalculator";
+import { TokenizerPlayground } from "@/components/tools/calculators/TokenizerPlayground";
 import { WhatCanIBuild } from "@/components/tools/calculators/WhatCanIBuild";
 import { LogoMark } from "@/components/layout/Logo";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -22,7 +22,7 @@ interface Props {
 /** Only tools that work in a small, chrome-free frame are embeddable. */
 const EMBEDDABLE = {
   "llm-cost": { slug: "llm-cost-calculator", Component: LlmCostCalculator },
-  tokens: { slug: "token-calculator", Component: TokenCalculator },
+  tokens: { slug: "tokenizer-playground", Component: TokenizerPlayground },
   "what-can-i-build": { slug: "what-can-i-build", Component: WhatCanIBuild },
 } as const;
 
