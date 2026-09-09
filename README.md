@@ -44,7 +44,9 @@ Live at [aibudget.in](https://www.aibudget.in).
   compare them all at once on `/compare`. Capped at six, matching the chart palette's six
   colourblind-safe slots.
 - **Responsive tables** — `DataTable` renders a real `<table>` on desktop and a stack of labelled
-  cards below `sm`, so a phone never has to horizontally scroll a pricing grid.
+  cards below `sm`, so a phone never has to horizontally scroll a pricing grid. Every data table
+  on the site uses it; the only remaining `overflow-x-auto` are a code block, the breakdown
+  chart's narrow table view, and `DataTable`'s own desktop wrapper.
 - **Calculators inside the guides** — `InlineCalculator` drops a working tool into the paragraph
   that explains it, so a reader can try the idea where they meet it.
 - **Reference sections** — `/pricing` (sortable database of every model), `/providers/[slug]`

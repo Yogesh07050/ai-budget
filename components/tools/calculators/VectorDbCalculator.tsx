@@ -7,6 +7,7 @@ import { SelectInput } from "@/components/ui/SelectInput";
 import { InfoBox } from "@/components/ui/InfoBox";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { RankBarChart } from "@/components/ui/charts/RankBarChart";
+import { DataTable } from "@/components/ui/DataTable";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { calculateVectorStorage, compareVectorDbs } from "@/lib/calculations/vector-db";
 import { INFRA_PRICING_DISCLAIMER } from "@/lib/pricing/infrastructure";
@@ -189,45 +190,49 @@ export function VectorDbCalculator() {
           />
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <th scope="col" className="py-2 pr-4 font-medium">Vendor</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">Base</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">Storage</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">Queries</th>
-                <th scope="col" className="py-2 text-right font-medium">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparison.map((row) => (
-                <tr key={row.db.id} className="border-b border-border/60">
-                  <th scope="row" className="py-2 pr-4 text-left font-normal">
-                    <span className="text-foreground">{row.db.name}</span>
-                    {row.db.freeTier && (
-                      <span className="block text-xs text-muted-foreground">
-                        Free tier: {row.db.freeTier}
-                      </span>
-                    )}
-                  </th>
-                  <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                    {format(row.baseCostUsd)}
-                  </td>
-                  <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                    {format(row.storageCostUsd)}
-                  </td>
-                  <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                    {format(row.queryCostUsd)}
-                  </td>
-                  <td className="py-2 text-right font-semibold tabular-nums text-foreground">
-                    {format(row.totalMonthlyUsd)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={comparison}
+          rowKey={(row) => row.db.id}
+          caption="Vector database cost comparison"
+          columns={[
+            {
+              key: "vendor",
+              label: "Vendor",
+              primary: true,
+              render: (row) => (
+                <>
+                  {row.db.name}
+                  {row.db.freeTier && (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      Free tier: {row.db.freeTier}
+                    </span>
+                  )}
+                </>
+              ),
+            },
+            { key: "base", label: "Base", align: "right", render: (r) => format(r.baseCostUsd) },
+            {
+              key: "storage",
+              label: "Storage",
+              align: "right",
+              render: (r) => format(r.storageCostUsd),
+            },
+            {
+              key: "queries",
+              label: "Queries",
+              align: "right",
+              render: (r) => format(r.queryCostUsd),
+            },
+            {
+              key: "total",
+              label: "Total",
+              align: "right",
+              render: (r) => (
+                <span className="font-semibold">{format(r.totalMonthlyUsd)}</span>
+              ),
+            },
+          ]}
+        />
 
         {storage.warnings.map((warning) => (
           <InfoBox key={warning} tone="warning">

@@ -7,6 +7,7 @@ import { NumberInput } from "@/components/ui/NumberInput";
 import { InfoBox } from "@/components/ui/InfoBox";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { RankBarChart } from "@/components/ui/charts/RankBarChart";
+import { DataTable } from "@/components/ui/DataTable";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import {
   calculateImageTokens,
@@ -184,30 +185,34 @@ export function ImageTokenCalculator() {
           <h3 className="mb-3 text-sm font-semibold text-foreground">
             The same image, across providers
           </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th scope="col" className="py-2 pr-4 font-medium">Provider</th>
-                  <th scope="col" className="py-2 pr-4 text-right font-medium">Tokens</th>
-                  <th scope="col" className="py-2 font-medium">How it&apos;s derived</th>
-                </tr>
-              </thead>
-              <tbody>
-                {allProviders.map((row) => (
-                  <tr key={row.provider} className="border-b border-border/60">
-                    <th scope="row" className="py-2 pr-4 text-left font-normal text-foreground">
-                      {VISION_PROVIDER_LABELS[row.provider]}
-                    </th>
-                    <td className="py-2 pr-4 text-right font-semibold tabular-nums text-foreground">
-                      {formatNumber(row.result.tokens)}
-                    </td>
-                    <td className="py-2 text-xs text-muted-foreground">{row.result.explanation}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            rows={allProviders}
+            rowKey={(row) => row.provider}
+            caption="Image token count by provider"
+            columns={[
+              {
+                key: "provider",
+                label: "Provider",
+                primary: true,
+                render: (row) => VISION_PROVIDER_LABELS[row.provider],
+              },
+              {
+                key: "tokens",
+                label: "Tokens",
+                align: "right",
+                render: (row) => (
+                  <span className="font-semibold">{formatNumber(row.result.tokens)}</span>
+                ),
+              },
+              {
+                key: "derivation",
+                label: "How it's derived",
+                render: (row) => (
+                  <span className="text-xs text-muted-foreground">{row.result.explanation}</span>
+                ),
+              },
+            ]}
+          />
         </div>
 
         <NumberInput

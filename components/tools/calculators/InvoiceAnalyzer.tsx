@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { BreakdownChart, MAX_BREAKDOWN_SERIES } from "@/components/ui/charts/BreakdownChart";
 import { LineChart } from "@/components/ui/charts/LineChart";
 import { ExportButtons } from "@/components/ui/ExportButtons";
+import { DataTable } from "@/components/ui/DataTable";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { parseUsageCsv, analyseUsage } from "@/lib/calculations/invoice";
 import { formatCompactNumber, formatNumber, formatPercentage } from "@/lib/utils/format";
@@ -205,51 +206,58 @@ export function InvoiceAnalyzer() {
 
             <div>
               <h3 className="mb-3 text-sm font-semibold text-foreground">By model</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                      <th scope="col" className="py-2 pr-4 font-medium">Model</th>
-                      <th scope="col" className="py-2 pr-4 text-right font-medium">Input</th>
-                      <th scope="col" className="py-2 pr-4 text-right font-medium">Output</th>
-                      <th scope="col" className="py-2 pr-4 text-right font-medium">Requests</th>
-                      <th scope="col" className="py-2 pr-4 text-right font-medium">Cost</th>
-                      <th scope="col" className="py-2 text-right font-medium">Share</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {analysis.byModel.map((m) => (
-                      <tr key={m.model} className="border-b border-border/60">
-                        <th scope="row" className="py-2 pr-4 text-left font-normal">
-                          <span className="text-foreground">
-                            {m.pricing?.displayName ?? m.model}
-                          </span>
-                          {!m.pricing && (
-                            <Badge className="ml-2 border-warning-border bg-warning text-warning-foreground">
-                              no price on file
-                            </Badge>
-                          )}
-                        </th>
-                        <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                          {formatCompactNumber(m.inputTokens)}
-                        </td>
-                        <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                          {formatCompactNumber(m.outputTokens)}
-                        </td>
-                        <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                          {formatCompactNumber(m.requests)}
-                        </td>
-                        <td className="py-2 pr-4 text-right font-medium tabular-nums text-foreground">
-                          {format(m.costUsd)}
-                        </td>
-                        <td className="py-2 text-right tabular-nums text-muted-foreground">
-                          {formatPercentage(m.sharePercentage)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                rows={analysis.byModel}
+                rowKey={(m) => m.model}
+                caption="Spend by model"
+                columns={[
+                  {
+                    key: "model",
+                    label: "Model",
+                    primary: true,
+                    render: (m) => (
+                      <>
+                        {m.pricing?.displayName ?? m.model}
+                        {!m.pricing && (
+                          <Badge className="ml-2 border-warning-border bg-warning text-warning-foreground">
+                            no price on file
+                          </Badge>
+                        )}
+                      </>
+                    ),
+                  },
+                  {
+                    key: "input",
+                    label: "Input",
+                    align: "right",
+                    render: (m) => formatCompactNumber(m.inputTokens),
+                  },
+                  {
+                    key: "output",
+                    label: "Output",
+                    align: "right",
+                    render: (m) => formatCompactNumber(m.outputTokens),
+                  },
+                  {
+                    key: "requests",
+                    label: "Requests",
+                    align: "right",
+                    render: (m) => formatCompactNumber(m.requests),
+                  },
+                  {
+                    key: "cost",
+                    label: "Cost",
+                    align: "right",
+                    render: (m) => <span className="font-medium">{format(m.costUsd)}</span>,
+                  },
+                  {
+                    key: "share",
+                    label: "Share",
+                    align: "right",
+                    render: (m) => formatPercentage(m.sharePercentage),
+                  },
+                ]}
+              />
             </div>
 
             {analysis.opportunities.length > 0 && (

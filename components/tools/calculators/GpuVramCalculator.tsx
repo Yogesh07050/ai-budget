@@ -8,6 +8,7 @@ import { InfoBox } from "@/components/ui/InfoBox";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { ResetButton } from "@/components/ui/ResetButton";
 import { BreakdownChart } from "@/components/ui/charts/BreakdownChart";
+import { DataTable } from "@/components/ui/DataTable";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import {
   calculateVram,
@@ -188,41 +189,45 @@ export function GpuVramCalculator() {
               No configuration of 8 or fewer GPUs holds this model. You need multi-node inference.
             </InfoBox>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                    <th scope="col" className="py-2 pr-4 font-medium">GPU</th>
-                    <th scope="col" className="py-2 pr-4 text-right font-medium">Needed</th>
-                    <th scope="col" className="py-2 pr-4 text-right font-medium">Total VRAM</th>
-                    <th scope="col" className="py-2 pr-4 text-right font-medium">Per hour</th>
-                    <th scope="col" className="py-2 text-right font-medium">Per month</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.fittingGpus.map((fit) => (
-                    <tr key={fit.gpu.id} className="border-b border-border/60">
-                      <th scope="row" className="py-2 pr-4 text-left font-normal text-foreground">
-                        {fit.gpu.name}
-                        <span className="block text-xs text-muted-foreground">{fit.gpu.provider}</span>
-                      </th>
-                      <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                        {fit.count}×
-                      </td>
-                      <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                        {fit.totalVramGb} GB
-                      </td>
-                      <td className="py-2 pr-4 text-right tabular-nums text-foreground">
-                        {format(fit.hourlyUsd)}
-                      </td>
-                      <td className="py-2 text-right tabular-nums text-foreground">
-                        {format(fit.monthlyUsd)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              rows={result.fittingGpus}
+              rowKey={(fit) => fit.gpu.id}
+              caption="GPU options that fit this model"
+              columns={[
+                {
+                  key: "gpu",
+                  label: "GPU",
+                  primary: true,
+                  render: (fit) => (
+                    <>
+                      {fit.gpu.name}
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {fit.gpu.provider}
+                      </span>
+                    </>
+                  ),
+                },
+                { key: "count", label: "Needed", align: "right", render: (fit) => `${fit.count}×` },
+                {
+                  key: "vram",
+                  label: "Total VRAM",
+                  align: "right",
+                  render: (fit) => `${fit.totalVramGb} GB`,
+                },
+                {
+                  key: "hourly",
+                  label: "Per hour",
+                  align: "right",
+                  render: (fit) => format(fit.hourlyUsd),
+                },
+                {
+                  key: "monthly",
+                  label: "Per month",
+                  align: "right",
+                  render: (fit) => format(fit.monthlyUsd),
+                },
+              ]}
+            />
           )}
         </div>
 

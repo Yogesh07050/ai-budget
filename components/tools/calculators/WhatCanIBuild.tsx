@@ -6,6 +6,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { InfoBox } from "@/components/ui/InfoBox";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { Badge } from "@/components/ui/Badge";
+import { DataTable } from "@/components/ui/DataTable";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import {
   WORKLOAD_SHAPES,
@@ -112,42 +113,45 @@ export function WhatCanIBuild() {
           <h3 className="mb-3 text-sm font-semibold text-foreground">
             The same budget, across every model
           </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th scope="col" className="py-2 pr-4 font-medium">Model</th>
-                  <th scope="col" className="py-2 pr-4 text-right font-medium">
-                    {shape.unitLabel}/mo
-                  </th>
-                  <th scope="col" className="py-2 pr-4 text-right font-medium">Users</th>
-                  <th scope="col" className="py-2 text-right font-medium">Cost / user</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.rows.map((row) => (
-                  <tr key={`${row.model.provider}-${row.model.model}`} className="border-b border-border/60">
-                    <th scope="row" className="py-2 pr-4 text-left font-normal">
-                      <span className="text-foreground">{row.model.displayName}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        {row.model.providerName}
-                        {!row.model.verified && " · unverified rate"}
-                      </span>
-                    </th>
-                    <td className="py-2 pr-4 text-right tabular-nums text-foreground">
-                      {formatCompactNumber(row.requestsPerMonth)}
-                    </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-muted-foreground">
-                      {formatCompactNumber(row.usersSupported)}
-                    </td>
-                    <td className="py-2 text-right tabular-nums text-muted-foreground">
-                      {format(row.costPerUserUsd)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            rows={result.rows}
+            rowKey={(row) => `${row.model.provider}-${row.model.model}`}
+            caption="What each model buys for this budget"
+            columns={[
+              {
+                key: "model",
+                label: "Model",
+                primary: true,
+                render: (row) => (
+                  <>
+                    {row.model.displayName}
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {row.model.providerName}
+                      {!row.model.verified && " · unverified rate"}
+                    </span>
+                  </>
+                ),
+              },
+              {
+                key: "requests",
+                label: `${shape.unitLabel}/mo`,
+                align: "right",
+                render: (row) => formatCompactNumber(row.requestsPerMonth),
+              },
+              {
+                key: "users",
+                label: "Users",
+                align: "right",
+                render: (row) => formatCompactNumber(row.usersSupported),
+              },
+              {
+                key: "per-user",
+                label: "Cost / user",
+                align: "right",
+                render: (row) => format(row.costPerUserUsd),
+              },
+            ]}
+          />
           <p className="mt-3 text-xs text-muted-foreground">
             <Badge className="border-warning-border bg-warning text-warning-foreground">
               unverified rate
