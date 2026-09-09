@@ -7,6 +7,7 @@ import { TOOLS } from "@/lib/tools";
 import { ARTICLES } from "@/content/learn";
 import { GLOSSARY } from "@/content/glossary";
 import { TEMPLATES } from "@/content/templates";
+import { MODEL_TASKS } from "@/content/tasks";
 import { MODEL_PRICING, modelSlug } from "@/lib/pricing/models";
 import { formatCompactNumber } from "@/lib/utils/format";
 
@@ -45,6 +46,18 @@ function buildIndex(): SearchEntry[] {
       description: `${m.providerName} · $${m.inputPricePerMillionTokens} input / $${m.outputPricePerMillionTokens} output per 1M tokens · ${formatCompactNumber(m.contextWindowTokens)} token context`,
       href: `/models/${modelSlug(m)}`,
       kind: "Model",
+    })),
+    ...MODEL_TASKS.map((t) => ({
+      title: `Cheapest model for ${t.name.toLowerCase()}`,
+      description: t.description,
+      href: `/cheapest-model-for/${t.slug}`,
+      kind: "Ranking",
+    })),
+    ...[...new Set(MODEL_PRICING.map((m) => m.providerName))].map((name) => ({
+      title: `${name} pricing`,
+      description: `Every ${name} model we track, with input, output, and cached rates.`,
+      href: `/providers/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+      kind: "Provider",
     })),
     ...GLOSSARY.map((g) => ({
       title: g.term,

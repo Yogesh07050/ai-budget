@@ -2,6 +2,7 @@
 
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { BreakdownChart } from "@/components/ui/charts/BreakdownChart";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import type { PlannerBudgetResult } from "@/lib/planner/types";
 
 /**
@@ -33,7 +34,10 @@ export function PlannerLiveTotal({
         Estimated monthly cost
       </div>
       <div className="mt-1 text-3xl font-bold tabular-nums text-foreground">
-        {format(result.totalExpectedUsd, { maximumFractionDigits: 0 })}
+        <AnimatedNumber
+          value={result.totalExpectedUsd}
+          format={(v) => format(v, { maximumFractionDigits: 0 })}
+        />
       </div>
       <div className="mt-1 text-xs text-muted-foreground">
         {format(result.totalLowUsd, { maximumFractionDigits: 0 })} –{" "}

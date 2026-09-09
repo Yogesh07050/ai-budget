@@ -11,10 +11,12 @@ Live at [aibudget.in](https://www.aibudget.in).
 
 ## Features
 
-- **AI Budget Planner** (`/planner`) — a 6–7 step guided flow (Application → Usage → Model →
-  RAG → Infrastructure → Budget → Optimization) that produces a monthly cost estimate with a
-  low/expected/high range, a cost breakdown, transparent assumptions, and rule-based
-  optimization suggestions.
+- **AI Budget Planner** (`/planner`) — three steps (Application → Usage → Budget) to a monthly
+  cost estimate with a low/expected/high range, a cost breakdown, transparent assumptions, and
+  rule-based optimization suggestions. A running total is visible from step one, and model, RAG,
+  infrastructure, and optimization are collapsible "refine" panels on the result rather than
+  mandatory steps — most people accept the defaults, so they shouldn't stand between the user and
+  their number.
 - **22 standalone calculators** (`/tools`) across five categories — Cost & Budget, Tokens &
   Models, RAG & Embeddings, Infrastructure, and ML Metrics. All share the same calculation
   engine as the planner (`lib/calculations/`, `lib/planner/`) — no formula is implemented twice.
@@ -32,8 +34,19 @@ Live at [aibudget.in](https://www.aibudget.in).
   by model, a daily trend, cost per request, and quantified savings. Parsing is client-side; a
   billing export never leaves the browser.
 - **Export** — results copy out as a Markdown table or CSV, and print cleanly to PDF.
-- **Programmatic SEO pages** — a landing page per model (`/models/[slug]`) and a comparison page
-  per model pair (`/compare/a-vs-b`), generated from the pricing database.
+- **Programmatic SEO pages** — generated from the pricing database: one landing page per model
+  (`/models/[slug]`), one per model pair (`/compare/a-vs-b`), one per provider
+  (`/providers/[slug]`), one per vector-DB pair (`/compare/vector-db/a-vs-b`), and a
+  "cheapest model for X" ranking per task type (`/cheapest-model-for/[slug]`). Each task carries
+  its own request shape, because ranking models without one is meaningless — a model with cheap
+  input and costly output wins summarization and loses content generation.
+- **Comparison tray** — collect models from the pricing table, a model page, or a ranking, then
+  compare them all at once on `/compare`. Capped at six, matching the chart palette's six
+  colourblind-safe slots.
+- **Responsive tables** — `DataTable` renders a real `<table>` on desktop and a stack of labelled
+  cards below `sm`, so a phone never has to horizontally scroll a pricing grid.
+- **Calculators inside the guides** — `InlineCalculator` drops a working tool into the paragraph
+  that explains it, so a reader can try the idea where they meet it.
 - **Reference sections** — `/pricing` (sortable database of every model), `/providers/[slug]`
   (one page per provider), `/templates` (pre-filled scenarios), `/glossary`, `/search`,
   `/changelog`, `/about`.

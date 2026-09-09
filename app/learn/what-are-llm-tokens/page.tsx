@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleLayout } from "@/components/tools/ArticleLayout";
 import { FormulaBlock } from "@/components/ui/FormulaBlock";
+import { InlineCalculator } from "@/components/tools/InlineCalculator";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getArticleBySlug } from "@/content/learn";
 
@@ -31,6 +32,11 @@ export default function Page() {
         rough rule of thumb for English prose is about 4 characters per token, or roughly 0.75
         words per token, but this varies significantly with the content:
       </p>
+
+      <InlineCalculator
+        slug="token-calculator"
+        intro="Paste code or non-English text below and watch the characters-per-token ratio fall apart — that divergence is the whole reason estimates go wrong."
+      />
       <ul>
         <li>Common English words often tokenize as a single token.</li>
         <li>Rare words, names, and non-English text often split into multiple tokens.</li>

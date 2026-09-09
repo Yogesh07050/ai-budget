@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Badge } from "@/components/ui/Badge";
+import { DataTable } from "@/components/ui/DataTable";
 import { InfoBox } from "@/components/ui/InfoBox";
 import { LinkButton } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -114,55 +115,61 @@ export default async function ProviderPage({ params }: Props) {
         </p>
       </div>
 
-      <div className="mt-8 overflow-x-auto rounded-lg border border-border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted">
-            <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <th scope="col" className="px-4 py-3 font-medium">Model</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Input / 1M</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Output / 1M</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Cached</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Context</th>
-              <th scope="col" className="px-4 py-3 font-medium">Tier</th>
-            </tr>
-          </thead>
-          <tbody>
-            {models.map((m) => (
-              <tr key={m.model} className="border-t border-border">
-                <th scope="row" className="px-4 py-3 text-left font-normal">
-                  <Link
-                    href={`/models/${modelSlug(m)}`}
-                    className="font-medium text-foreground hover:text-accent hover:underline"
-                  >
-                    {m.displayName}
-                  </Link>
-                  <span className="block font-mono text-xs text-muted-foreground">
-                    {m.model}
-                    {!m.verified && " · unverified"}
-                  </span>
-                </th>
-                <td className="px-4 py-3 text-right tabular-nums text-foreground">
-                  {formatUSD(m.inputPricePerMillionTokens)}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-foreground">
-                  {formatUSD(m.outputPricePerMillionTokens)}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
-                  {m.cachedInputPricePerMillionTokens !== undefined
-                    ? formatUSD(m.cachedInputPricePerMillionTokens)
-                    : "—"}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
-                  {formatCompactNumber(m.contextWindowTokens)}
-                </td>
-                <td className="px-4 py-3">
-                  <Badge>{m.tier}</Badge>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        className="mt-8"
+        rows={models}
+        rowKey={(m) => m.model}
+        caption={`${provider} model pricing`}
+        columns={[
+          {
+            key: "model",
+            label: "Model",
+            primary: true,
+            render: (m) => (
+              <>
+                <Link
+                  href={`/models/${modelSlug(m)}`}
+                  className="font-medium text-foreground hover:text-accent hover:underline"
+                >
+                  {m.displayName}
+                </Link>
+                <span className="block font-mono text-xs font-normal text-muted-foreground">
+                  {m.model}
+                  {!m.verified && " · unverified"}
+                </span>
+              </>
+            ),
+          },
+          {
+            key: "input",
+            label: "Input / 1M",
+            align: "right",
+            render: (m) => formatUSD(m.inputPricePerMillionTokens),
+          },
+          {
+            key: "output",
+            label: "Output / 1M",
+            align: "right",
+            render: (m) => formatUSD(m.outputPricePerMillionTokens),
+          },
+          {
+            key: "cached",
+            label: "Cached",
+            align: "right",
+            render: (m) =>
+              m.cachedInputPricePerMillionTokens !== undefined
+                ? formatUSD(m.cachedInputPricePerMillionTokens)
+                : "—",
+          },
+          {
+            key: "context",
+            label: "Context",
+            align: "right",
+            render: (m) => formatCompactNumber(m.contextWindowTokens),
+          },
+          { key: "tier", label: "Tier", render: (m) => <Badge>{m.tier}</Badge> },
+        ]}
+      />
 
       {embeddings.length > 0 && (
         <section className="mt-10">

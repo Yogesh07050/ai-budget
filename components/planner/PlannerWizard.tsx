@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { formatNumber, formatUSD } from "@/lib/utils/format";
 import { PlannerStepNav, type WizardStep } from "./PlannerStepNav";
 import { PlannerLiveTotal } from "./PlannerLiveTotal";
 import { ApplicationStep } from "./steps/ApplicationStep";
@@ -26,15 +28,29 @@ import {
 
 const STORAGE_KEY = "aibudget-planner-state";
 
+/**
+ * Three steps, not seven.
+ *
+ * Model, RAG, and infrastructure were mandatory stops on the way to a number,
+ * even though most people accept the defaults for all three. They are now
+ * collapsible panels on the result instead — the estimate arrives sooner, and
+ * refining it is still one click away.
+ */
 const ALL_STEPS: WizardStep[] = [
   { id: "application", label: "Application" },
   { id: "usage", label: "Usage" },
-  { id: "model", label: "Model" },
-  { id: "rag", label: "RAG" },
-  { id: "infrastructure", label: "Infrastructure" },
-  { id: "budget", label: "Budget" },
-  { id: "optimization", label: "Optimization" },
+  { id: "budget", label: "Your budget" },
 ];
+
+type RefinePanel = "model" | "rag" | "infrastructure" | "optimization";
+
+/** Maps a BudgetStep "Edit" link to the panel that owns that assumption. */
+const PANEL_FOR_STEP: Record<string, RefinePanel | "usage"> = {
+  usage: "usage",
+  model: "model",
+  rag: "rag",
+  infrastructure: "infrastructure",
+};
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -100,6 +116,7 @@ export function PlannerWizard() {
   const [state, setState] = useState<PlannerState>(() => getDefaultPlannerState());
   const [currentStepId, setCurrentStepId] = useState("application");
   const [hydrated, setHydrated] = useState(false);
+  const [openPanels, setOpenPanels] = useState<Set<RefinePanel>>(new Set());
 
   useEffect(() => {
     trackToolView("planner");
@@ -141,14 +158,19 @@ export function PlannerWizard() {
     }
   }, [state, hydrated]);
 
-  const steps = useMemo(
-    () => ALL_STEPS.filter((step) => step.id !== "rag" || state.ragEnabled),
-    [state.ragEnabled]
-  );
+  // RAG is a refine panel now rather than a step, so no step needs filtering.
+  const steps = ALL_STEPS;
 
-  // Derived, not stored: if RAG gets disabled while the RAG step is active,
-  // fall back to the first step rather than pointing at a step that no
-  // longer exists — no effect needed since this is computed during render.
+  const modelSummary = useMemo(() => {
+    const pricing = findModelPricing(state.llmModel.provider, state.llmModel.model);
+    return pricing
+      ? `${pricing.providerName} ${pricing.displayName}`
+      : `${state.llmModel.provider}:${state.llmModel.model}`;
+  }, [state.llmModel]);
+
+  // Guards against a restored draft naming a step that no longer exists —
+  // saved sessions from the seven-step wizard can still hold "model" or
+  // "infrastructure". Computed during render, so no effect is needed.
   const safeCurrentStepId = steps.some((s) => s.id === currentStepId)
     ? currentStepId
     : (steps[0]?.id ?? "application");
@@ -173,6 +195,39 @@ export function PlannerWizard() {
 
   function goTo(id: string) {
     setCurrentStepId(id);
+  }
+
+  function togglePanel(panel: RefinePanel, open: boolean) {
+    setOpenPanels((prev) => {
+      const next = new Set(prev);
+      if (open) next.add(panel);
+      else next.delete(panel);
+      return next;
+    });
+  }
+
+  /**
+   * "Edit" links in the result send you to the assumption you clicked. Usage
+   * lives on its own step; everything else is a panel on this page, so open
+   * it and scroll it into view rather than navigating away.
+   */
+  function openRefinePanel(stepId: string) {
+    const target = PANEL_FOR_STEP[stepId];
+    if (!target) return;
+
+    if (target === "usage") {
+      setCurrentStepId("usage");
+      return;
+    }
+
+    togglePanel(target, true);
+    // The panel has to exist in the DOM before it can be scrolled to.
+    requestAnimationFrame(() => {
+      document.getElementById(`refine-${target}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
   }
 
   function goNext() {
@@ -207,20 +262,12 @@ export function PlannerWizard() {
         {safeCurrentStepId !== "budget" && <PlannerLiveTotal result={result} />}
       </aside>
 
-      <div>
+      <div className="space-y-6">
         <Card>
           {safeCurrentStepId === "application" && <ApplicationStep state={state} onChange={update} />}
           {safeCurrentStepId === "usage" && <UsageStep state={state} onChange={update} />}
-          {safeCurrentStepId === "model" && <ModelStep state={state} onChange={update} />}
-          {safeCurrentStepId === "rag" && <RagStep state={state} onChange={update} />}
-          {safeCurrentStepId === "infrastructure" && (
-            <InfrastructureStep state={state} onChange={update} />
-          )}
           {safeCurrentStepId === "budget" && (
-            <BudgetStep state={state} result={result} onEditStep={goTo} />
-          )}
-          {safeCurrentStepId === "optimization" && (
-            <OptimizationStep recommendations={recommendations} />
+            <BudgetStep state={state} result={result} onEditStep={openRefinePanel} />
           )}
 
           <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
@@ -233,7 +280,7 @@ export function PlannerWizard() {
               </Button>
               {currentIndex < steps.length - 1 ? (
                 <Button type="button" onClick={goNext}>
-                  {safeCurrentStepId === "infrastructure" ? "Build My AI Budget" : "Next"}
+                  {safeCurrentStepId === "usage" ? "Build My AI Budget" : "Next"}
                 </Button>
               ) : (
                 <Button type="button" disabled>
@@ -243,6 +290,62 @@ export function PlannerWizard() {
             </div>
           </div>
         </Card>
+
+        {/* Model, RAG, and infrastructure used to be three mandatory steps
+            standing between the user and their number. Most people accept the
+            defaults, so they are now optional panels on the result instead —
+            still one click away, no longer in the way. */}
+        {safeCurrentStepId === "budget" && (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">Refine this estimate</h3>
+
+            <Disclosure
+              id="refine-model"
+              title="Model"
+              summary={modelSummary}
+              open={openPanels.has("model")}
+              onToggle={(next) => togglePanel("model", next)}
+            >
+              <ModelStep state={state} onChange={update} />
+            </Disclosure>
+
+            {state.ragEnabled && (
+              <Disclosure
+                id="refine-rag"
+                title="RAG & retrieval"
+                summary={`${formatNumber(state.rag.documents)} documents · ${state.rag.retrievedChunksPerQuery} chunks per query`}
+                open={openPanels.has("rag")}
+                onToggle={(next) => togglePanel("rag", next)}
+              >
+                <RagStep state={state} onChange={update} />
+              </Disclosure>
+            )}
+
+            <Disclosure
+              id="refine-infrastructure"
+              title="Infrastructure"
+              summary={`${formatUSD(result.infrastructureCostUsd)} / month across vector DB, storage, hosting`}
+              open={openPanels.has("infrastructure")}
+              onToggle={(next) => togglePanel("infrastructure", next)}
+            >
+              <InfrastructureStep state={state} onChange={update} />
+            </Disclosure>
+
+            <Disclosure
+              id="refine-optimization"
+              title="Ways to cut this bill"
+              summary={
+                recommendations.length > 0
+                  ? `${recommendations.length} suggestion${recommendations.length === 1 ? "" : "s"} found`
+                  : "No obvious savings at these settings"
+              }
+              open={openPanels.has("optimization")}
+              onToggle={(next) => togglePanel("optimization", next)}
+            >
+              <OptimizationStep recommendations={recommendations} />
+            </Disclosure>
+          </section>
+        )}
       </div>
     </div>
   );

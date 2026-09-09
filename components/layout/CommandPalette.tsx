@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { TOOLS } from "@/lib/tools";
 import { ARTICLES } from "@/content/learn";
 import { MODEL_PRICING, modelSlug } from "@/lib/pricing/models";
+import { MODEL_TASKS } from "@/content/tasks";
 import { trackPaletteOpened } from "@/lib/analytics";
 
 interface Command {
@@ -52,6 +53,12 @@ export function CommandPalette() {
         label: a.title,
         hint: "Guide",
         href: `/learn/${a.slug}`,
+      })),
+      ...MODEL_TASKS.map((t) => ({
+        id: `task-${t.slug}`,
+        label: `Cheapest model for ${t.name.toLowerCase()}`,
+        hint: "Ranking",
+        href: `/cheapest-model-for/${t.slug}`,
       })),
       ...MODEL_PRICING.map((m) => ({
         id: `model-${m.provider}-${m.model}`,

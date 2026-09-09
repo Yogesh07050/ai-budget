@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/seo/config";
 import { TOOLS } from "@/lib/tools";
 import { ARTICLES } from "@/content/learn";
 import { MODEL_PRICING, modelSlug } from "@/lib/pricing/models";
+import { MODEL_TASKS } from "@/content/tasks";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
@@ -30,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     (name) => `/providers/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`
   );
 
+  const taskPaths = MODEL_TASKS.map((t) => `/cheapest-model-for/${t.slug}`);
+
   // Only comparisons involving a verified model are listed. The rest still
   // resolve on request, but shipping hundreds of low-value URLs to crawlers
   // dilutes the pages that matter.
@@ -46,6 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     if (path === "/") return 1;
     if (path === "/pricing" || path === "/planner" || path === "/tools") return 0.9;
     if (path.startsWith("/tools/")) return 0.8;
+    if (path.startsWith("/cheapest-model-for/")) return 0.8;
     if (path.startsWith("/providers/")) return 0.7;
     if (path.startsWith("/models/")) return 0.6;
     if (path.startsWith("/compare/")) return 0.5;
@@ -58,6 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...articlePaths,
     ...modelPaths,
     ...providerPaths,
+    ...taskPaths,
     ...comparePaths,
   ].map((path) => ({
     url: `${siteConfig.url}${path}`,

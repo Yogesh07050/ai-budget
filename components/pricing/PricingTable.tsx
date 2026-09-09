@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
+import { DataTable } from "@/components/ui/DataTable";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
-import { MODEL_PRICING, modelSlug, blendedPricePerMillion } from "@/lib/pricing/models";
+import { MODEL_PRICING, modelSlug, modelKey, blendedPricePerMillion } from "@/lib/pricing/models";
+import { CompareToggle } from "@/components/pricing/CompareTray";
 import { formatCompactNumber } from "@/lib/utils/format";
 import type { ModelPricing } from "@/lib/types";
 
@@ -118,63 +120,71 @@ export function PricingTable() {
         Showing {rows.length} of {MODEL_PRICING.length} models.
       </p>
 
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted">
-            <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <th scope="col" className="px-4 py-3 font-medium">Model</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Input / 1M</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Output / 1M</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Cached in</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Context</th>
-              <th scope="col" className="px-4 py-3 font-medium">Tier</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((m) => (
-              <tr key={`${m.provider}-${m.model}`} className="border-t border-border">
-                <th scope="row" className="px-4 py-3 text-left font-normal">
-                  <Link
-                    href={`/models/${modelSlug(m)}`}
-                    className="font-medium text-foreground hover:text-accent hover:underline"
-                  >
-                    {m.displayName}
-                  </Link>
-                  <span className="block text-xs text-muted-foreground">
-                    {m.providerName}
-                    {!m.verified && " · unverified"}
-                    {m.openWeights && " · open weights"}
-                  </span>
-                </th>
-                <td className="px-4 py-3 text-right tabular-nums text-foreground">
-                  {format(m.inputPricePerMillionTokens)}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-foreground">
-                  {format(m.outputPricePerMillionTokens)}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
-                  {m.cachedInputPricePerMillionTokens !== undefined
-                    ? format(m.cachedInputPricePerMillionTokens)
-                    : "—"}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
-                  {formatCompactNumber(m.contextWindowTokens)}
-                </td>
-                <td className="px-4 py-3">
-                  <Badge>{TIER_LABELS[m.tier]}</Badge>
-                </td>
-              </tr>
-            ))}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                  No models match those filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        rows={rows}
+        rowKey={(m) => `${m.provider}-${m.model}`}
+        caption="LLM pricing by model"
+        emptyMessage="No models match those filters."
+        columns={[
+          {
+            key: "model",
+            label: "Model",
+            primary: true,
+            render: (m) => (
+              <>
+                <Link
+                  href={`/models/${modelSlug(m)}`}
+                  className="font-medium text-foreground hover:text-accent hover:underline"
+                >
+                  {m.displayName}
+                </Link>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {m.providerName}
+                  {!m.verified && " · unverified"}
+                  {m.openWeights && " · open weights"}
+                </span>
+              </>
+            ),
+          },
+          {
+            key: "input",
+            label: "Input / 1M",
+            align: "right",
+            render: (m) => format(m.inputPricePerMillionTokens),
+          },
+          {
+            key: "output",
+            label: "Output / 1M",
+            align: "right",
+            render: (m) => format(m.outputPricePerMillionTokens),
+          },
+          {
+            key: "cached",
+            label: "Cached in",
+            align: "right",
+            render: (m) =>
+              m.cachedInputPricePerMillionTokens !== undefined
+                ? format(m.cachedInputPricePerMillionTokens)
+                : "—",
+          },
+          {
+            key: "context",
+            label: "Context",
+            align: "right",
+            render: (m) => formatCompactNumber(m.contextWindowTokens),
+          },
+          {
+            key: "tier",
+            label: "Tier",
+            render: (m) => <Badge>{TIER_LABELS[m.tier]}</Badge>,
+          },
+          {
+            key: "compare",
+            label: "Compare",
+            render: (m) => <CompareToggle modelKey={modelKey(m)} label={m.displayName} />,
+          },
+        ]}
+      />
     </div>
   );
 }

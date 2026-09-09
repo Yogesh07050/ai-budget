@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleLayout } from "@/components/tools/ArticleLayout";
 import { FormulaBlock } from "@/components/ui/FormulaBlock";
+import { InlineCalculator } from "@/components/tools/InlineCalculator";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getArticleBySlug } from "@/content/learn";
 
@@ -45,6 +46,11 @@ export default function Page() {
         negative and chunking can never progress through the document — that combination is
         always invalid.
       </p>
+
+      <InlineCalculator
+        slug="rag-chunk-calculator"
+        intro="Push the overlap up toward the chunk size and watch the chunk count climb — every extra chunk is another vector to embed, store, and search."
+      />
 
       <h2>Picking values for your documents</h2>
       <p>

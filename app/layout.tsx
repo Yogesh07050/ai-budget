@@ -8,6 +8,8 @@ import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { AnalyticsScript } from "@/components/layout/AnalyticsScript";
 import { SiteChrome } from "@/components/layout/SiteChrome";
+import { CompareTrayProvider } from "@/components/providers/CompareTrayProvider";
+import { CompareTray } from "@/components/pricing/CompareTray";
 import { siteConfig } from "@/lib/seo/config";
 import { websiteJsonLd } from "@/lib/seo/structured-data";
 
@@ -50,9 +52,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <CurrencyProvider>
-          <SiteChrome navbar={<Navbar />} footer={<Footer />} palette={<CommandPalette />}>
-            {children}
-          </SiteChrome>
+          <CompareTrayProvider>
+            <SiteChrome
+              navbar={<Navbar />}
+              footer={<Footer />}
+              palette={
+                <>
+                  <CommandPalette />
+                  <CompareTray />
+                </>
+              }
+            >
+              {children}
+            </SiteChrome>
+          </CompareTrayProvider>
         </CurrencyProvider>
         <AnalyticsScript />
       </body>

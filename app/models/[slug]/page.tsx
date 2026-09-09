@@ -8,12 +8,14 @@ import { InfoBox } from "@/components/ui/InfoBox";
 import { LinkButton } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ModelCostPreview } from "@/components/pricing/ModelCostPreview";
+import { CompareToggle } from "@/components/pricing/CompareTray";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { faqPageJsonLd } from "@/lib/seo/structured-data";
 import {
   MODEL_PRICING,
   findModelBySlug,
   modelSlug,
+  modelKey,
   blendedPricePerMillion,
   UNVERIFIED_DISCLAIMER,
 } from "@/lib/pricing/models";
@@ -112,9 +114,12 @@ export default async function ModelPage({ params }: Props) {
           )}
         </div>
 
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {model.displayName} Pricing
-        </h1>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            {model.displayName} Pricing
+          </h1>
+          <CompareToggle modelKey={modelKey(model)} label={model.displayName} />
+        </div>
         <p className="mt-3 max-w-2xl text-base text-muted-foreground">
           {model.displayName} from {model.providerName} — {formatUSD(model.inputPricePerMillionTokens)}{" "}
           per million input tokens, {formatUSD(model.outputPricePerMillionTokens)} per million

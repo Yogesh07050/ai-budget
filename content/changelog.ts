@@ -15,6 +15,13 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-09-09",
+    kind: "feature",
+    title: "Three-step planner, multi-model comparison, and mobile tables",
+    description:
+      "The planner now reaches a number in three steps instead of seven — model, RAG, and infrastructure moved to optional panels on the result. A comparison tray collects models from anywhere on the site and compares them all at once, rather than two at a time. Wide pricing tables become readable cards on phones. New: 'cheapest model for X' rankings for eight task types, vector database comparison pages, and working calculators embedded inside the guides.",
+  },
+  {
     date: "2026-09-07",
     kind: "feature",
     title: "Invoice analyzer, shareable preview cards, and embeddable widgets",

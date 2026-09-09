@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { calculateLlmCost } from "@/lib/calculations/llm-cost";
 import { MODEL_PRICING, findModelByKey, modelKey } from "@/lib/pricing/models";
@@ -83,7 +84,7 @@ export function HeroCalculator() {
             Estimated monthly cost
           </div>
           <div className="mt-1 text-4xl font-bold tabular-nums text-foreground">
-            {format(result.totalCost)}
+            <AnimatedNumber value={result.totalCost} format={format} />
           </div>
           <div className="mt-1 text-sm text-muted-foreground">
             {format(result.costPerRequest)} per request ·{" "}

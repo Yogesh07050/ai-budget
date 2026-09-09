@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleLayout } from "@/components/tools/ArticleLayout";
 import { FormulaBlock } from "@/components/ui/FormulaBlock";
+import { InlineCalculator } from "@/components/tools/InlineCalculator";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getArticleBySlug } from "@/content/learn";
 
@@ -32,11 +33,15 @@ total cost  = input cost + output cost`}
       </FormulaBlock>
       <p>
         Multiply by the number of requests you expect, and the cost scales linearly — which is
-        exactly what our <Link href="/tools/llm-cost-calculator">LLM Cost Calculator</Link> does
-        for a single request, and what the{" "}
+        exactly what the calculator below does, and what the{" "}
         <Link href="/tools/ai-project-cost-calculator">AI Project Cost Calculator</Link> does for
         a whole application.
       </p>
+
+      <InlineCalculator
+        slug="llm-cost-calculator"
+        intro="Change the model and watch the same formula produce a very different bill."
+      />
 
       <h2>What actually drives your bill</h2>
       <ul>
