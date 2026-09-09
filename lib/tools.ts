@@ -130,6 +130,15 @@ export const TOOLS: ToolMeta[] = [
     category: "rag",
   },
   {
+    slug: "rag-cost-calculator",
+    name: "RAG Cost Calculator",
+    shortName: "RAG Cost",
+    description:
+      "Total monthly cost of a RAG application — embedding, vector storage, and the LLM calls that answer each question.",
+    category: "rag",
+    isNew: true,
+  },
+  {
     slug: "vector-database-cost-calculator",
     name: "Vector Database Cost Calculator",
     shortName: "Vector DB Cost",

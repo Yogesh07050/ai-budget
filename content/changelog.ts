@@ -17,6 +17,13 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-09-09",
     kind: "feature",
+    title: "RAG Cost Calculator, methodology page, and model/provider hubs",
+    description:
+      "New: a RAG Cost Calculator that adds up the whole bill — embedding your corpus, storing the vectors, and the LLM calls that answer each question — because the site could price each piece but never the total. A /methodology page now sets out where pricing comes from, how each formula works, and what the estimates assume. New /models and /providers index pages give those sections a home; the provider pages in particular had no inbound link anywhere on the site and were reachable only through the sitemap. Breadcrumb and Organization structured data added throughout.",
+  },
+  {
+    date: "2026-09-09",
+    kind: "feature",
     title: "New logo, and two duplicate tools folded away",
     description:
       "A new triangle mark — a cost breakdown as a pyramid, and a delta for change. The old Token Calculator has been retired: it estimated tokens at a flat 4 characters each, the very approximation the Tokenizer Playground exists to replace, and shipping both meant offering a wrong answer beside a right one. Model Comparison has been folded into /compare, which does the same job with a comparison tray, export, and a chart; /compare now shows every verified model when your tray is empty. Both old URLs redirect. The homepage lost two sections that were showing the same links twice.",

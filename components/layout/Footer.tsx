@@ -17,6 +17,8 @@ const columns = [
     title: "Reference",
     links: [
       { href: "/pricing", label: "Pricing database" },
+      { href: "/models", label: "Models by tier" },
+      { href: "/providers", label: "By provider" },
       { href: "/compare", label: "Compare models" },
       { href: "/templates", label: "Cost templates" },
       { href: "/learn", label: "Guides" },
@@ -27,6 +29,7 @@ const columns = [
     title: "About",
     links: [
       { href: "/about", label: "About" },
+      { href: "/methodology", label: "Methodology" },
       { href: "/changelog", label: "Changelog" },
       { href: "/contact", label: "Contact" },
       { href: "/privacy", label: "Privacy" },

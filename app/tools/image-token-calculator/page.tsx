@@ -37,7 +37,7 @@ const FAQS = [
 ];
 
 export const metadata: Metadata = buildMetadata({
-  title: "Image Token Calculator for GPT-4o, Claude & Gemini",
+  title: "Image Token Calculator for GPT-4o & Claude",
   description:
     "Convert image dimensions to input tokens for every major vision model, and see what your image volume costs per month.",
   path: PATH,

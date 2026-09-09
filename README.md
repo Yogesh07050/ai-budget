@@ -17,7 +17,7 @@ Live at [aibudget.in](https://www.aibudget.in).
   infrastructure, and optimization are collapsible "refine" panels on the result rather than
   mandatory steps — most people accept the defaults, so they shouldn't stand between the user and
   their number.
-- **21 standalone calculators** (`/tools`) across five categories — Cost & Budget, Tokens &
+- **22 standalone calculators** (`/tools`) across five categories — Cost & Budget, Tokens &
   Models, RAG & Embeddings, Infrastructure, and ML Metrics. All share the same calculation
   engine as the planner (`lib/calculations/`, `lib/planner/`) — no formula is implemented twice.
 - **Real tokenization** (`/tools/tokenizer-playground`) — actual BPE tokenizers
@@ -49,9 +49,16 @@ Live at [aibudget.in](https://www.aibudget.in).
   chart's narrow table view, and `DataTable`'s own desktop wrapper.
 - **Calculators inside the guides** — `InlineCalculator` drops a working tool into the paragraph
   that explains it, so a reader can try the idea where they meet it.
-- **Reference sections** — `/pricing` (sortable database of every model), `/providers/[slug]`
-  (one page per provider), `/templates` (pre-filled scenarios), `/glossary`, `/search`,
-  `/changelog`, `/about`.
+- **Reference sections** — `/pricing` (sortable database of every model), `/models` and
+  `/providers` (hubs, plus a page per model and per provider), `/templates` (pre-filled
+  scenarios), `/glossary`, `/search`, `/changelog`, `/about`, and `/methodology` — which sets out
+  every formula and sourcing rule in prose, so the reasoning is legible to a reader or an AI
+  assistant without running a calculator.
+- **SEO foundation** — unique title/description/canonical on every page, canonicals that ignore
+  calculator-state and UTM parameters so share links never fragment indexing, and JSON-LD for
+  Organization, WebSite, BreadcrumbList, SoftwareApplication, FAQPage, and Article. Breadcrumb
+  schema is emitted by the `Breadcrumbs` component itself, so the markup and the visible trail
+  are generated from one array and cannot drift.
 - **Public pricing API** (`/api/pricing`) — statically generated, CORS-open JSON of every rate,
   consumed by the CLI and MCP server below.
 - **Machine-readable surfaces** — `/llms.txt` and `/llms-full.txt` give AI assistants a plain-text

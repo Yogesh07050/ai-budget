@@ -8,6 +8,7 @@ import { ARTICLES } from "@/content/learn";
 import { GLOSSARY } from "@/content/glossary";
 import { TEMPLATES } from "@/content/templates";
 import { MODEL_TASKS } from "@/content/tasks";
+import { providerSlug, providerNames } from "@/lib/pricing/providers";
 import { MODEL_PRICING, modelSlug } from "@/lib/pricing/models";
 import { formatCompactNumber } from "@/lib/utils/format";
 
@@ -53,10 +54,10 @@ function buildIndex(): SearchEntry[] {
       href: `/cheapest-model-for/${t.slug}`,
       kind: "Ranking",
     })),
-    ...[...new Set(MODEL_PRICING.map((m) => m.providerName))].map((name) => ({
+    ...providerNames().map((name) => ({
       title: `${name} pricing`,
       description: `Every ${name} model we track, with input, output, and cached rates.`,
-      href: `/providers/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+      href: `/providers/${providerSlug(name)}`,
       kind: "Provider",
     })),
     ...GLOSSARY.map((g) => ({
@@ -71,6 +72,24 @@ function buildIndex(): SearchEntry[] {
       href: t.href,
       kind: "Template",
     })),
+    {
+      title: "Models by tier",
+      description: "Every LLM we track, grouped by capability tier with input, output, and cached rates.",
+      href: "/models",
+      kind: "Reference",
+    },
+    {
+      title: "Pricing by provider",
+      description: "OpenAI, Anthropic, Google and every other provider, each with its own pricing page.",
+      href: "/providers",
+      kind: "Reference",
+    },
+    {
+      title: "Methodology",
+      description: "How pricing is sourced and verified, and the formula behind every calculator.",
+      href: "/methodology",
+      kind: "Reference",
+    },
     {
       title: "Pricing database",
       description: "Sortable table of every model's input, output, and cached rates.",

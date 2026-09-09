@@ -12,7 +12,10 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/lib/seo/config";
 
 export const metadata: Metadata = buildMetadata({
-  title: siteConfig.tagline,
+  // The tagline reads well as a headline but ran to 69 characters once the
+  // site name was appended, so Google truncated it. This is shorter and
+  // leads with the terms the homepage should actually own.
+  title: "AI Cost Calculator & Budget Planner",
   description: siteConfig.description,
   path: "/",
 });

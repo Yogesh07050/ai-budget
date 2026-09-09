@@ -4,6 +4,7 @@ import { TOOLS } from "@/lib/tools";
 import { ARTICLES } from "@/content/learn";
 import { MODEL_PRICING, modelSlug } from "@/lib/pricing/models";
 import { MODEL_TASKS } from "@/content/tasks";
+import { providerSlug, providerNames } from "@/lib/pricing/providers";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
@@ -15,8 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/glossary",
     "/changelog",
     "/about",
+    "/methodology",
     "/learn",
     "/search",
+    "/models",
+    "/providers",
     "/widgets",
     "/contact",
     "/privacy",
@@ -27,9 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const articlePaths = ARTICLES.map((article) => `/learn/${article.slug}`);
   const modelPaths = MODEL_PRICING.map((model) => `/models/${modelSlug(model)}`);
 
-  const providerPaths = [...new Set(MODEL_PRICING.map((m) => m.providerName))].map(
-    (name) => `/providers/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`
-  );
+  const providerPaths = providerNames().map((name) => `/providers/${providerSlug(name)}`);
 
   const taskPaths = MODEL_TASKS.map((t) => `/cheapest-model-for/${t.slug}`);
 

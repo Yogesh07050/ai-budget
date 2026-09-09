@@ -37,6 +37,9 @@ export function CommandPalette() {
     () => [
       { id: "planner", label: "AI Budget Planner", hint: "Page", href: "/planner" },
       { id: "pricing", label: "Model pricing database", hint: "Page", href: "/pricing" },
+      { id: "models", label: "Models by tier", hint: "Page", href: "/models" },
+      { id: "providers", label: "Pricing by provider", hint: "Page", href: "/providers" },
+      { id: "methodology", label: "Methodology", hint: "Page", href: "/methodology" },
       { id: "templates", label: "Cost templates", hint: "Page", href: "/templates" },
       { id: "glossary", label: "Glossary", hint: "Page", href: "/glossary" },
       { id: "changelog", label: "Price changelog", hint: "Page", href: "/changelog" },

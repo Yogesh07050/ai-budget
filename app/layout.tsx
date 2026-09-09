@@ -11,7 +11,7 @@ import { SiteChrome } from "@/components/layout/SiteChrome";
 import { CompareTrayProvider } from "@/components/providers/CompareTrayProvider";
 import { CompareTray } from "@/components/pricing/CompareTray";
 import { siteConfig } from "@/lib/seo/config";
-import { websiteJsonLd } from "@/lib/seo/structured-data";
+import { websiteJsonLd, organizationJsonLd } from "@/lib/seo/structured-data";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,6 +48,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
         />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">

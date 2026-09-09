@@ -80,11 +80,13 @@ export default function PricingPage() {
         <h2 className="text-xl font-semibold text-foreground">Put these numbers to work</h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            { href: "/models", label: "Models by tier", hint: "Frontier, balanced, economy" },
+            { href: "/providers", label: "Browse by provider", hint: "OpenAI, Anthropic, Google…" },
+            { href: "/compare", label: "Compare models", hint: "Your shortlist, side by side" },
             { href: "/tools/llm-cost-calculator", label: "LLM Cost Calculator", hint: "Cost for your volume" },
             { href: "/tools/what-can-i-build", label: "What can I build?", hint: "Start from a budget" },
-            { href: "/tools/model-router-calculator", label: "Model Router", hint: "Blend cheap and frontier" },
             { href: "/tools/prompt-caching-calculator", label: "Caching Savings", hint: "Use those cached rates" },
-            { href: "/tools/model-comparison", label: "Model Comparison", hint: "Two models, side by side" },
+            { href: "/methodology", label: "Methodology", hint: "How these rates are verified" },
             { href: "/planner", label: "Budget Planner", hint: "Full application estimate" },
           ].map((link) => (
             <Link

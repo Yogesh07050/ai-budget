@@ -17,29 +17,19 @@ import {
   blendedPricePerMillion,
 } from "@/lib/pricing/models";
 import { formatCompactNumber, formatUSD } from "@/lib/utils/format";
+import { providerSlug, providerNames, findProviderBySlug } from "@/lib/pricing/providers";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-/** URL-safe slug for a provider, e.g. "Amazon Bedrock" → "amazon-bedrock". */
-function providerSlug(providerName: string): string {
-  return providerName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function findProvider(slug: string): string | null {
-  const names = [...new Set(MODEL_PRICING.map((m) => m.providerName))];
-  return names.find((n) => providerSlug(n) === slug) ?? null;
-}
-
 export function generateStaticParams() {
-  const names = [...new Set(MODEL_PRICING.map((m) => m.providerName))];
-  return names.map((n) => ({ slug: providerSlug(n) }));
+  return providerNames().map((n) => ({ slug: providerSlug(n) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const provider = findProvider(slug);
+  const provider = findProviderBySlug(slug);
   if (!provider) return {};
 
   const models = MODEL_PRICING.filter((m) => m.providerName === provider);
@@ -62,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProviderPage({ params }: Props) {
   const { slug } = await params;
-  const provider = findProvider(slug);
+  const provider = findProviderBySlug(slug);
   if (!provider) notFound();
 
   const models = MODEL_PRICING.filter((m) => m.providerName === provider).sort(
