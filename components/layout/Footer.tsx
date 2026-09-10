@@ -9,6 +9,7 @@ const columns = [
       { href: "/tools", label: "Tools" },
       { href: "/tools/model-comparison", label: "Model Comparison" },
       { href: "/learn", label: "Learn" },
+      { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
     ],
   },

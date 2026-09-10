@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PlannerStepNav, type WizardStep } from "./PlannerStepNav";
@@ -16,7 +16,15 @@ import { calculatePlannerBudget } from "@/lib/planner/calculations";
 import { generatePlannerRecommendations } from "@/lib/planner/recommendations";
 import { findModelPricing } from "@/lib/pricing/models";
 import type { PlannerState } from "@/lib/planner/types";
-import { trackToolView, trackToolCalculation } from "@/lib/analytics";
+import {
+  trackToolView,
+  trackToolCalculation,
+  trackPlannerStarted,
+  trackPlannerStepCompleted,
+  trackPlannerCompleted,
+  trackModelSelected,
+  trackOptimizationViewed,
+} from "@/lib/analytics";
 
 const STORAGE_KEY = "aibudget-planner-state";
 
@@ -97,6 +105,7 @@ export function PlannerWizard() {
 
   useEffect(() => {
     trackToolView("planner");
+    trackPlannerStarted();
 
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -154,8 +163,28 @@ export function PlannerWizard() {
   );
 
   useEffect(() => {
-    if (safeCurrentStepId === "budget") trackToolCalculation("planner");
+    if (safeCurrentStepId === "budget") {
+      trackToolCalculation("planner");
+      trackPlannerCompleted();
+    }
+    if (safeCurrentStepId === "optimization") trackOptimizationViewed();
   }, [safeCurrentStepId]);
+
+  // Report only genuine changes of model — not the initial value restored
+  // from a draft or the URL, which the user did not just choose.
+  const reportedModelRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!hydrated) return;
+    const id = `${state.llmModel.provider}:${state.llmModel.model}`;
+    if (reportedModelRef.current === null) {
+      reportedModelRef.current = id;
+      return;
+    }
+    if (reportedModelRef.current !== id) {
+      reportedModelRef.current = id;
+      trackModelSelected(id);
+    }
+  }, [hydrated, state.llmModel]);
 
   const currentIndex = steps.findIndex((s) => s.id === safeCurrentStepId);
 
@@ -164,7 +193,10 @@ export function PlannerWizard() {
   }
 
   function goNext() {
-    if (currentIndex < steps.length - 1) setCurrentStepId(steps[currentIndex + 1].id);
+    if (currentIndex < steps.length - 1) {
+      trackPlannerStepCompleted(safeCurrentStepId);
+      setCurrentStepId(steps[currentIndex + 1].id);
+    }
   }
 
   function goBack() {

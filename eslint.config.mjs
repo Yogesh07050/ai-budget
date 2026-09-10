@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Claude Code keeps per-session git worktrees (each with its own
+    // node_modules and .next) under .claude/ — local tooling state, not
+    // project source, so it must never be linted.
+    ".claude/**",
   ]),
 ]);
 
